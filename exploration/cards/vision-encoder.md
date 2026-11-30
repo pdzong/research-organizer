@@ -1,7 +1,7 @@
 # Does a multimodal model need a separate, pretrained vision encoder?
 
 Status: draft
-Last updated: 2026-11-20
+Last updated: 2026-11-30
 Related: [mixture of experts](mixture-of-experts.md) ·
 [attention efficiency](attention-efficiency.md)
 
@@ -204,6 +204,16 @@ No theorem is known. The evidence is empirical, and the studies disagree.
   a tension: Shukor et al. found modality-agnostic routing beats
   modality-aware routing (on loss), while Brown–Hoang find reserving
   parameters for vision tokens matters (on VQA).
+  - Lesion evidence from released models leans toward "learned routing does
+    not build indispensable vision experts". In Qwen3-VL-30B-A3B, Kimi-VL and
+    Gemma-4-26B-A4B, removing every expert that image tokens use and text
+    tokens almost never use costs at most about 1 point on average, less
+    than a random set of the same size (2.4 points on Qwen3-VL). Removing
+    Kimi-VL's load-balancing bias shrinks its "vision-exclusive" set from 144
+    to 53 experts with no change in behaviour (Ge, Li, Geng & Qiu 2026,
+    arXiv:2611.31576) `[empirical]`. These are inference-time lesions, not a
+    training comparison with reserved vision parameters, so the tension is
+    not settled. See [mixture of experts](mixture-of-experts.md).
 - **Unified understanding and generation.** Pixel-embedding models such as
   Tuna-2 drop the encoder so one representation serves both directions (Liu et
   al. 2026, arXiv:2604.24763, read from the abstract only).
@@ -225,6 +235,16 @@ No theorem is known. The evidence is empirical, and the studies disagree.
   - `[interpretation]` The encoder's pretraining decides what can be read,
     and the language-side supervision decides what is read. This bears on the
     open question about encoders pretrained on much more or different data.
+
+- **Video binds early in the backbone.** Training-free knockouts in five
+  video MLLMs (Gemma 4 E4B, 12B and 26B-A4B; Qwen3-VL 8B and 30B-A3B) show
+  that blocking cross-frame attention beyond about half the depth changes at
+  most 3.1% of decisions. Encoder-free Gemma 4 12B keeps 91.2% of its
+  decisions with the first 6 of 48 layers isolated (Keye-Video Team 2026,
+  arXiv:2611.35913) `[empirical]`, with low base accuracy (7.5–20%) and no
+  training to test the design lessons. `[interpretation]` This fits the
+  card's picture of dedicated vision capacity sitting in the first part of
+  the backbone, now for video.
 
 ## L2 Mechanism
 
@@ -277,6 +297,8 @@ To fill on request (`/deepen vision-encoder L3`). Planned content:
 | 8 | Raschka 2024, [Understanding Multimodal LLMs](https://magazine.sebastianraschka.com/p/understanding-multimodal-llms) | Explainer of the two main architecture families | yes (found by search; content not re-read) |
 | 9 | Liew, Suzuki & Tokui 2026, "Scaling Laws for Vision-Language Fusion", arXiv:2611.22351 | When to add vision (fusion timing), always with a pretrained encoder | yes (full text) |
 | 10 | Kim, Kim & Choi 2026, V-JEPA-LM, arXiv:2611.17831 | Predictive versus contrastive priors: what a VLM can read | yes (metadata; abstract only) |
+| 11 | Ge, Li, Geng & Qiu 2026, "Lit Up but Not Needed", arXiv:2611.31576 | Lesions of learned vision experts in released MoE VLMs | yes (full text, helper read) |
+| 12 | Keye-Video Team 2026, "Video MLLMs Are Implicitly Early In-Fusion", arXiv:2611.35913 | Where video binding happens in the backbone | yes (full text, helper read; not yet in Semantic Scholar) |
 
 ## Open questions
 
@@ -286,7 +308,9 @@ To fill on request (`/deepen vision-encoder L3`). Planned content:
 - [ ] Under one compute accounting, do Chen et al.'s extrapolated crossover and
       Brown–Hoang's constant gap still disagree?
 - [ ] On downstream VQA rather than loss, does modality-aware vision capacity
-      beat modality-agnostic MoE routing in a sparse backbone?
+      beat modality-agnostic MoE routing in a sparse backbone? (2026-W48:
+      learned vision experts in three released MoE VLMs are dispensable at
+      inference, arXiv:2611.31576; no training comparison yet.)
 - [ ] How small can dedicated vision capacity be before VQA drops (distilled
       implicit encoders, narrower in-fusion branches)?
 - [ ] Do encoders pretrained on much more or different data (SigLIP 2,
@@ -304,3 +328,6 @@ To fill on request (`/deepen vision-encoder L3`). Planned content:
 - 2026-11-20: added V-JEPA-LM to Combination, from the
   [2026-W47 radar update](../radar/2026-W47.md). It is from the abstract
   only.
+- 2026-11-30: added the MoE lesion study (2611.31576) and the video
+  early-fusion knockouts (2611.35913) to Combination, from the
+  [2026-W48 radar](../radar/2026-W48.md). Both read in full by a helper agent.

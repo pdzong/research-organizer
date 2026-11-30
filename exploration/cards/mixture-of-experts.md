@@ -1,7 +1,7 @@
 # When should parameters be reserved for some tokens and not others?
 
 Status: stub
-Last updated: 2026-11-18
+Last updated: 2026-11-30
 Related: [vision encoder](vision-encoder.md) ·
 [attention efficiency](attention-efficiency.md)
 
@@ -33,13 +33,36 @@ give image tokens dedicated capacity inside a shared model.
 - `[empirical]` In encoder-free MoE models, routing for visual tokens is more
   concentrated than for text, consistent with visual experts forming (Chen et
   al. 2026, arXiv:2609.35457; from alphaXiv's summary).
+- `[empirical]` But those learned vision experts are not needed. In
+  Qwen3-VL-30B-A3B, Kimi-VL-A3B and Gemma-4-26B-A4B, removing every
+  "vision-exclusive" expert (727, 144 and 123) costs at most about 1 point
+  on average, less than a size-matched random set (2.4 on Qwen3-VL).
+  Silencing all experts at image positions costs 2–3 points on Qwen3-VL and
+  Kimi-VL but 25.5 on Gemma-4; at text positions it costs 37–45. TextVQA is
+  the one probe hurt at image positions in every model. Removing Kimi-VL's
+  load-balancing bias shrinks its vision-exclusive set from 144 to 53 with
+  no change in behaviour (Ge, Li, Geng & Qiu 2026, arXiv:2611.31576).
+  `[interpretation]` Much of the visible modality specialisation is a
+  load-balancing artifact.
+- Experts versus depth: LoopTitan finds that, at matched stored parameters
+  and compute, revisiting layers in an MoE buys nothing beyond trading
+  experts for depth; one extra visit gains more than doubling the experts
+  (Tian et al. 2026, arXiv:2611.34821) `[empirical, below 1e20 FLOPs]`. A
+  Meituan looped MoE reinvests the shared parameters as more experts per
+  layer and wins at 51B and 69B total parameters (Bai et al. 2026,
+  arXiv:2611.34276) `[empirical, self-reported, single runs]`. See
+  [looped transformers](looped-transformers.md).
 
 ## Open questions
 
 - [ ] Do learned routers discover modality specialisation that matches
       hand-reserved vision parameters on downstream VQA, or does reservation
-      still win?
+      still win? (2026-W48: learned vision experts are dispensable at
+      inference, arXiv:2611.31576; a training comparison is still missing.)
 
 ## Log
 
 - 2026-11-18: stub created from the vision-encoder card.
+- 2026-11-30: added the expert-lesion study (2611.31576) and the looped-MoE
+  expert-versus-depth results (2611.34821, 2611.34276) from the
+  [2026-W48 radar](../radar/2026-W48.md).

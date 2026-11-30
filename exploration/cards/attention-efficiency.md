@@ -1,7 +1,7 @@
 # How far can attention be cut without losing quality?
 
 Status: draft
-Last updated: 2026-11-20
+Last updated: 2026-11-30
 Related: [associative memory](associative-memory.md) ·
 [state space models](state-space-models.md) ·
 [test-time training](test-time-training.md)
@@ -49,6 +49,12 @@ Where the analogy breaks:
   The Based paper frames this as a recall-versus-throughput frontier: bigger
   state means better recall and lower throughput `[empirical]` (Arora et al.
   2024).
+  - Where a model sits on this frontier also depends on training. In a 340M
+    linear model on 15B tokens, recall-oriented training (in-context sentence
+    repetition plus a loss that upweights long-context-dependent tokens) adds
+    +18.5 points on extraction at +2.0 perplexity. KDA trained this way from the
+    start reaches 48.9% extraction, against 52.1% for standard softmax (Lindqvist &
+    Orvieto 2026, arXiv:2611.32969) `[empirical, one seed per arm]`.
 - Sparse attention keeps exact access to selected tokens and trades away
   coverage: whatever the selector skips is invisible.
 - Hybrids keep a few full (or sparse) attention layers for exact lookups and
@@ -86,6 +92,18 @@ frontier, or only pick a different point on it?
   little stronger, exact attention mass ranks the needle block first, but any
   mean-pooled score ranks the competitor first (Zhang & Chen 2026,
   arXiv:2611.21917, Proposition 1).
+- `[proven, for unit-norm keys and erase gates in [0, 1]]` **Asymmetric erase
+  rules can blow up the state.**
+  - Gated DeltaNet-2 erases along `b⊙k` but writes along `k`. That makes the
+    transition non-normal: its spectral norm exceeds 1 whenever there is any
+    shear (`γ > 0`, Thm. 3.1).
+  - Admissible gates exist that make the state grow without bound after one
+    write (Cor. 3.2).
+  - In practice, GDN-2 hit NaN in 3 of 8 pretraining runs. One finished run
+    reached state entries of about `3×10³⁶` (Tables 1 and 4).
+  - A symmetric erase bounds each transition's norm by 1 (Prop. 4.1).
+  - Source: Zhang, Hao, Liu et al. 2026, "Stable Gated DeltaNet-2",
+    arXiv:2611.34051.
 - `[empirical]` Most of the quality gap between attention and efficient
   architectures on language modeling is explained by associative recall
   (Zoology, Arora et al. 2023).
@@ -93,6 +111,9 @@ frontier, or only pick a different point on it?
   arbitrary associations exactly needs memory that grows with `N`. Classical
   associative memories have capacity proportional to their size; see
   [associative memory](associative-memory.md).
+  - Measured constant `[empirical]`: linear attention and DeltaNet recall
+    about `S/32` random key-value pairs, where `S` is the state size in
+    numbers (arXiv:2611.32969).
 
 ### 4. Lineage
 
@@ -135,6 +156,22 @@ frontier, or only pick a different point on it?
   selector scores 54.1 against 97.1 dense `[empirical]`.
 - Real tasks: long-document QA, repository-scale code, long agent traces with
   many tool calls.
+- Hidden variables to report in any comparison:
+  - **State precision and stability.**
+    - In Stable GDN-2's runs, precision only decided when the overflow
+      appeared; the non-normal dynamics caused it (arXiv:2611.34051).
+    - At 3M parameters and equal bytes, 30 bf16 KV chunks beat 14 fp32
+      chunks on recall (Çakar & Pehlevan 2026, arXiv:2611.33625)
+      `[empirical, small scale]`.
+  - **Recall-oriented training.** Recall-oriented training moves recall by
+    double digits (arXiv:2611.32969), so give every architecture the same
+    training.
+- Matched-byte example: State Space Attention keeps bounded exact KV chunks
+  at the same persistent state bytes as Gated DeltaNet, about 54 MiB at about
+  400M parameters, one seed (arXiv:2611.33625, Table 2).
+  - It ties on MQAR (99.95 against 99.97).
+  - It wins on 16-hop composition (99.5 against 25.6).
+  - It loses on RULER at 8K (56.4 against 68.9).
 - Falsifier: a model with no exact-access layers (no full and no sparse
   attention) that matches a hybrid on MQAR and RULER at long lengths and the
   same state budget would contradict the current picture.
@@ -222,6 +259,10 @@ To fill on request (`/deepen attention-efficiency L3`). Planned content:
   Alman & Song.
 - Capacity of a `d × d` linear associative memory under interference, and how
   the delta rule reduces interference compared with pure Hebbian writing.
+  (With random keys the two measure the same, about `S/32` pairs;
+  arXiv:2611.32969.)
+- The non-normal erase operator in Gated DeltaNet-2 and why a symmetric erase
+  bounds the state (arXiv:2611.34051, Thm. 3.1 and Prop. 4.1–4.2).
 
 ## L4 Sources (reading order)
 
@@ -252,6 +293,9 @@ means cited from memory and must be checked before being relied on.
 | 20 | Pei 2026, "Kernel, Transport, Support: A Unified Prescription for Attention, State-Space and Delta-Rule Sequence Mixers", Zenodo doi:10.5281/zenodo.24191078 | One formula for all mixers; Hankel bound on retrieval | yes (read via alphaXiv; not on arXiv) |
 | 21 | Lan et al. 2026, FlashMorph2, arXiv:2611.24809 | Choosing which layers keep full attention in a converted hybrid | yes (metadata; abstract only) |
 | 22 | Twindex, arXiv:2611.25078 | List of shipped token-level sparse-attention models | (unverified: alphaXiv metadata only) |
+| 23 | Lindqvist & Orvieto 2026, "Eliciting the Recall Capacity of Linear Attention", arXiv:2611.32969 | Recall about `S/32` pairs; training closes part of the gap | yes (full text) |
+| 24 | Zhang, Hao, Liu et al. 2026, "Stable Gated DeltaNet-2: Understanding and Mitigating Recurrent State Instability", arXiv:2611.34051 | Proven instability of asymmetric erase; a stable fix | yes (full text) |
+| 25 | Çakar & Pehlevan 2026, "State Space Attention: Learning Context-Dependent Memory Retention", arXiv:2611.33625 | Exact KV chunks against GDN at matched state bytes; bf16 versus fp32 slots | yes (full text) |
 
 ## Open questions
 
@@ -264,7 +308,9 @@ means cited from memory and must be checked before being relied on.
 - [ ] Does any architecture with sub-linear memory beat the recall-throughput
       frontier from the Based paper, rather than sit on it? (2026-W47:
       bilateral log-linear attention gains a lot of recall, but with about 2x
-      state, so it does not settle this.)
+      state, so it does not settle this. 2026-W48: State Space Attention at
+      matched state bytes ties Gated DeltaNet on MQAR and loses on RULER;
+      nobody compares against Based directly.)
 - [ ] How does sparse attention fail: which tasks make the selector skip the
       needed tokens? Partly answered (2026-W47): block-pooled selectors
       misrank a needle block among look-alike competitors on multi-key tasks.
@@ -277,7 +323,16 @@ means cited from memory and must be checked before being relied on.
 - [ ] Does storing recurrent state in bf16 with round-to-nearest also hurt
       associative recall (MQAR, RULER), not only reasoning length? It makes 5
       of 6 hybrid reasoning models think 7–27% longer (arXiv:2611.12127), so
-      the state dtype is a hidden variable in hybrid comparisons.
+      the state dtype is a hidden variable in hybrid comparisons. Sharpened
+      (2026-W48):
+      - In Gated DeltaNet-2, overflow comes from non-normal dynamics, and
+        precision only sets when it appears (arXiv:2611.34051).
+      - At equal bytes, more bf16 KV slots beat fewer fp32 ones
+        (arXiv:2611.33625, 3M scale).
+      - The effect of state dtype on recall itself is still untested.
+- [ ] Does recall-oriented training (in-context repetition plus a
+      long-context loss, arXiv:2611.32969) also close the recall gap in
+      hybrids? Does it change how many exact-access layers a hybrid needs?
 - [ ] Do test-time-training layers (state as a small online model) change the
       capacity picture compared with matrix-valued state?
 
@@ -296,3 +351,15 @@ means cited from memory and must be checked before being relied on.
 - 2026-11-20: added FlashMorph2 and Twindex to Adoption, from the
   [2026-W47 radar update](../radar/2026-W47.md). Both are from abstracts
   only, and Twindex is marked unverified.
+- 2026-11-30: applied the [2026-W48 radar](../radar/2026-W48.md).
+  - Trade-off: frontier position depends on recall-oriented training
+    (arXiv:2611.32969).
+  - Boundary: the proven instability of asymmetric erase in Gated DeltaNet-2
+    (arXiv:2611.34051), and the measured `S/32` capacity constant.
+  - Measurement: state precision and training as hidden variables, and State
+    Space Attention as a matched-byte example (arXiv:2611.33625).
+  - L3 outline: two items. L4: sources 23–25.
+  - Open questions: notes on the Based-frontier and bf16 questions, and one
+    new question on recall-oriented training in hybrids.
+  - Numbers come from a helper agent's full-text alphaXiv read; metadata
+    checked with Semantic Scholar.

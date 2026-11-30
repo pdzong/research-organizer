@@ -1,7 +1,7 @@
 # Do LLM agents reason better together, and does talking in latent space help?
 
 Status: draft
-Last updated: 2026-11-20
+Last updated: 2026-11-30
 Related: [latent reasoning](latent-reasoning.md) ·
 [associative memory](associative-memory.md) ·
 [attention efficiency](attention-efficiency.md)
@@ -68,6 +68,13 @@ Where the analogy breaks:
     erasing the independent proposals that made voting work. Ann, Liu & Tan
     (arXiv:2608.23541) call this "the interaction tax", measured on 11
     verifier-scored tasks at matched budgets `[empirical]`.
+  - A solo-controlled measurement shows the same erosion in open-ended
+    discussion. 25 persona agents on contested topics lose 70–86% of their
+    opinion variance over 10 rounds, against 44% for the same agents run
+    alone from the same first-round texts. 62–69% of the fall happens by
+    round 2, and no mitigation tested prevents it (Fadel, Fahs, Hmede et al.
+    2026, arXiv:2611.37216; three 7–8B models, three seeds, text only).
+    `[empirical]`
 - **Where SoB sits:**
   - Against other latent methods, SoB moves the frontier: higher accuracy and
     fewer sequential steps than LatentMAS, Soft Thinking and the others on
@@ -77,6 +84,9 @@ Where the analogy breaks:
     accuracy that is equal or lower on most tasks. Examples on Qwen3-8B:
     MATH-500 77.2 against 86.4, and GPQA-Diamond 44.9 against 53.0.
   - Equal total compute against debate is not established.
+  - `[interpretation]` Beating LatentMAS is a low bar. In a controlled
+    replication, LatentMAS scores below the same agent scaffold with no
+    messages at all (arXiv:2611.31582; see Boundary).
 
 ### 3. Boundary
 
@@ -133,6 +143,42 @@ Where the analogy breaks:
   "gain" persists even when the receiver gets a message generated for a
   *different* example. Example: on MATH-500 with 4B, 8.33 of 15.00 points.
   Source: Zhang & Emu 2026, arXiv:2607.26773.
+- `[empirical]` **In training-free hidden-state exchange, the latent messages
+  carry nothing useful.** LatentLens (Yang, Cheng, Li & Zhang 2026,
+  arXiv:2611.31582) re-runs LatentMAS on Qwen3 across seven benchmarks,
+  adding one condition at a time (Table 3):
+
+  | Model | Single | Scaffold, no messages | Text MAS | LatentMAS |
+  |---|---|---|---|---|
+  | Qwen3-4B | 77.06 | 79.16 | 80.56 | 72.92 |
+  | Qwen3-8B | 79.14 | 81.64 | 82.99 | 64.20 |
+
+  - Zero vectors in place of the latent messages give 78.93 (4B) and 82.59
+    (8B): equal to the scaffold with no messages, and above real latents
+    (Table 5).
+  - Drops against the scaffold are significant on 4 of 7 tasks per model.
+    The worst is code: 8B on MBPP+ falls from 74.34 to 26.46. At 14B,
+    LatentMAS is below the scaffold on all 7 tasks.
+  - Removing the realignment matrix brings 8B back to 81.47. More latent
+    steps hurt: 79.45 at `K = 1` falls to 64.29 at `K = 80` (4B).
+  - So all of the gain over a single model comes from the scaffold (+2.1 and
+    +2.5 points), not from what the messages say.
+  - Limits: one seed, Qwen3 only, no vote baseline and no compute matching.
+    Soft-token exchange (SoB) and trained bridges are not tested.
+- `[proven, if each agent's private evidence is conditionally independent
+  given the answer and the shared context]` **Exchanging beliefs alone is
+  lossless only under conditional independence.** Chu & Shen 2026
+  (arXiv:2611.33318) define the loss from reporting probabilities instead of
+  facts as `I(Y; U | S, P*)`, and show that corrected Bayesian pooling
+  recovers the joint posterior exactly when that assumption holds.
+  - `[empirical]` When evidence interacts, belief reports lose: 44/60 correct
+    against 60/60 when facts are sent. For Qwen3.5-27B the measured penalty
+    is within 0.020 nats of the predicted loss in all nine settings.
+  - `[proven]` For lookups, sending the query first needs only
+    `⌈log₂ K⌉ + 1` bits, against `Ω(K)` bits one-way (the INDEX problem).
+  - Their setting is evidence split across agents, not several agents
+    answering the same question. `[interpretation]` It bounds belief-only
+    methods such as SoB whenever agents hold different evidence.
 - **SoB's equilibrium is a definition, not a theorem.**
   - The paper proves no convergence result. Its stopping rule is "the
     majority probe answer is unchanged for 2 cycles", not the residual
@@ -158,6 +204,15 @@ Where the analogy breaks:
     confidence.
   - What transfers: the network topology and stubbornness decide where beliefs
     settle.
+  - Fadel et al. (arXiv:2611.37216) measure DeGroot-style homogenization in
+    LLM agent groups on fully connected, small-world and block networks. All
+    three collapse; fully connected loses the most variance (86%).
+- **Opinion pooling and communication complexity.** Pooling probabilities
+  from several forecasters is an old statistics problem, and lookup over a
+  channel is the INDEX problem of communication complexity
+  (Kremer–Nisan–Ron). Chu & Shen (arXiv:2611.33318) apply both to LLM
+  agents: what transfers is when a probability report is enough, and why
+  asking first is exponentially cheaper than broadcasting.
 - **Multi-agent debate** for LLMs: Du, Li, Torralba, Tenenbaum & Mordatch
   2023 (arXiv:2305.14325, ICML). Yilun Du is also last author on SoB (same
   name; not checked by author ID).
@@ -189,10 +244,19 @@ Where the analogy breaks:
 - **Message-replacement controls.** Swap a message for one generated for a
   different example, or for one from the agent itself (Zhang & Emu 2026).
   This tells whether the content of a message matters.
+  - The cheapest version is LatentLens's (arXiv:2611.31582): run the same
+    scaffold with no messages, and with zero vectors and norm-matched noise in
+    the message positions. If real messages do not beat zero vectors, the
+    channel carries nothing.
 - **Recoverable headroom.** Count the cases where some agent was right and the
   vote was wrong. Debate can only help there.
 - **Diversity over rounds.** Track how far apart the agents' answers are
   across rounds, to detect the interaction tax.
+  - Pair each group run with a solo run of the same agents from the same
+    first-round texts, and report the extra variance lost
+    (arXiv:2611.37216: 0.212 on average, 95% CI 0.166–0.260). Without the
+    solo control, drift that each agent shows alone is counted as
+    interaction.
 - **Report total FLOPs or tokens, not only sequential depth.** SoB's latency
   gains (1.1–2.6x against LatentMAS) are in sequential generation depth.
 - **Falsifiers.**
@@ -234,8 +298,9 @@ Where the analogy breaks:
   exists (code, math). This is likely stronger than any belief dynamics on
   those tasks. `[speculation]`
 - **Open problem:** what a latent message adds beyond voting and beyond the
-  receiver's own sampling. Causal audits are the tool; SoB has not been
-  audited.
+  receiver's own sampling. Causal audits are the tool. For training-free
+  hidden-state exchange (LatentMAS) the answer is nothing
+  (arXiv:2611.31582). SoB's soft-token exchange has not been audited.
 
 ## L2 Mechanism
 
@@ -305,6 +370,9 @@ Planned outline:
 | 14 | DeGroot 1974, "Reaching a Consensus", JASA | Opinion-dynamics origin | yes (metadata only) |
 | 15 | Sajjadi Mohammadabadi 2026, "More Agents, More Samples, or More Thinking?", arXiv:2611.17610 | Pooled evidence against matched baselines; no-new-information proposition | yes (full text) |
 | 16 | Tang & Lin 2026, "When Expert Disagreement Hurts", arXiv:2611.16694, NeurIPS | The `a/(1−a)` selectivity bar | yes (full text) |
+| 17 | Yang, Cheng, Li & Zhang 2026, "LatentLens: Rethinking Latent Interface in Multi-Agent Systems", arXiv:2611.31582 | Zero-vector control: training-free latent messages add nothing | yes (full text) |
+| 18 | Chu & Shen 2026, "What Must LLM Agents Communicate? From Information Loss to Communication Failures", arXiv:2611.33318 | When belief-only messages lose information | yes (full text) |
+| 19 | Fadel, Fahs, Hmede et al. 2026, "Redundancy Is Not Independence", arXiv:2611.37216 | Solo-controlled measure of opinion homogenization | yes (full text; not yet in Semantic Scholar) |
 
 ## Open questions
 
@@ -314,11 +382,18 @@ Planned outline:
 - [ ] Does any debate protocol, latent or text, clear the `a/(1−a)`
       selectivity bar in each round?
 - [ ] Under a message-replacement audit, how much of SoB's gain comes from
-      example-specific belief content?
+      example-specific belief content? (2026-W48: answered for training-free
+      hidden-state exchange: LatentMAS messages do no better than zero
+      vectors, arXiv:2611.31582. Open for soft-token exchange such as SoB.)
+- [ ] Can soft-token exchange (SoB) or a trained latent bridge pass
+      LatentLens's zero-vector control, beating the same scaffold with zero
+      vectors in place of its messages?
 - [ ] Can latent belief exchange work across model families, where error
       diversity is real, without a trained bridge?
 - [ ] Does latent exchange avoid the interaction tax, keeping proposals
-      diverse longer than text exchange does?
+      diverse longer than text exchange does? (2026-W48: a solo-controlled
+      text baseline now exists: text groups lose 70–86% of opinion
+      variance, against 44% alone, arXiv:2611.37216.)
 
 ## Log
 
@@ -337,3 +412,16 @@ Planned outline:
   - Added L4 sources 15–16 and one open question.
   - Spot-checked the numbers against both papers with alphaXiv. This added
     the Claude-Opus-4.8 exception, which the radar did not mention.
+- 2026-11-30: applied the [2026-W48 radar](../radar/2026-W48.md) update.
+  - Boundary: LatentLens zero-vector result (arXiv:2611.31582) and the
+    conditional-independence limit on belief pooling (arXiv:2611.33318).
+  - Trade-off: solo-controlled homogenization numbers (arXiv:2611.37216),
+    and a note that LatentMAS is a weak baseline for SoB.
+  - Lineage: opinion pooling and communication complexity.
+  - Measurement: zero-vector and solo controls. Combination: the open problem
+    is answered for LatentMAS.
+  - L4 sources 17–19, one new open question, notes on two others.
+  - All three papers were read in full through alphaXiv by a helper agent.
+    The radar's wording "trained latent methods such as Stream of Belief"
+    was corrected here: SoB is training-free too, but exchanges soft tokens
+    rather than realigned hidden states.

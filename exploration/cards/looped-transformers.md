@@ -1,7 +1,7 @@
 # What do looped (recurrent-depth) transformers buy?
 
 Status: draft
-Last updated: 2026-11-25
+Last updated: 2026-11-30
 Related: [latent reasoning](latent-reasoning.md) ·
 [latent reasoning at scale](latent-reasoning-scaling.md) ·
 [associative memory](associative-memory.md) ·
@@ -12,9 +12,11 @@ Related: [latent reasoning](latent-reasoning.md) ·
 
 A looped transformer reruns one block of layers several times per token. It
 gets depth without adding parameters, but not without adding compute. At
-equal compute it matches a deeper model on reasoning but loses on
-memorization. Depth is provably powerful. Whether loops beat a written chain
-of thought at equal cost is open.
+equal compute, plain loops trade memorization for reasoning; looped MoE
+wins at matched budgets, but the best-controlled study traces such wins to
+design choices, not weight reuse. Depth is
+provably powerful. Whether loops beat a written chain of thought at equal
+cost is open.
 
 ## Core ideas
 
@@ -25,10 +27,16 @@ Proposed on 2026-11-25. They take effect only after the user approves them
    looped 1B model loses on perplexity and closed-book QA. It matches or
    beats the deeper model on reasoning primitives and sometimes on math.
    One residual redesign (Loopback) claims a small loss win at matched
-   compute. `[empirical, one group each, up to 3B]`
+   compute. Looped MoE models win modestly at matched parameters, FLOPs and
+   tokens up to 69B total (Meituan). In a smaller controlled study, a
+   same-shape model without weight reuse matches a looped MoE recipe
+   (LoopTitan), which points to design, not sharing; Meituan's model was
+   not tested against such a control.
+   `[empirical, one group each, up to 69B total parameters]`
 2. **Loops help reasoning, not memorization.** Looping leaves knowledge
-   storage at about 2 bits per parameter. It improves how stored knowledge
-   is combined. `[empirical, self-reported, two groups]`
+   storage at about 2 bits per parameter, and more loops do not change the
+   stored bits. It improves how stored knowledge is combined and makes facts
+   readable earlier in depth. `[empirical, self-reported, three groups]`
 3. **Depth is provably powerful.** Transformers of depth `Θ(log n)` recognize
    regular languages and solve graph connectivity, which fixed-depth ones
    cannot. `T` loops can simulate `T` steps of chain of thought.
@@ -126,11 +134,44 @@ Does the work move the frontier, or pick a different point on it?
     - Less sharing: Loopback loops only a middle stack and keeps 68–75% of
       the parameters at 1.4B and 3B. Saunshi's 12 ⊗ 2 keeps 50%.
     - Shorter training: 20 tokens per parameter, against about 250 in
-      Saunshi. The paper does not test any of these explanations.
+      Saunshi. The paper does not test any of these explanations;
+      LoopTitan (next bullet) tests the first two in MoE.
+- **Looped MoE at matched parameters, FLOPs and tokens: a modest win.**
+  Meituan loops a shared Core twice between a Prelude and a Coda, and puts
+  the parameters saved by sharing back as extra routed experts (Bai et al.
+  2026, arXiv:2611.34276). The baseline is a non-looped MoE with equal total
+  parameters, equal FLOPs (active parameters counted over unrolled passes)
+  and equal tokens. `[empirical, self-reported, single runs]`
+  - 1T tokens, 69B total / 4.37B active (MLA): benchmark average 67.70 →
+    68.86. 51B total / 3.24B active (KDA): 65.42 → 67.71 (Table 2).
+  - 200B tokens, 7.4B total / 0.8B active: Dolma perplexity 8.49 → 8.31
+    (Table 3).
+  - Knowledge benchmarks (MMLU, CMMLU, C-Eval) rise 0.4 to 1.9 points and
+    BBH 2.9 to 4.1, so at matched total parameters knowledge is not lost.
+  - The baseline has 128 experts per layer against 176 in the looped model,
+    so it is not a same-shape control.
+- **The same-shape control: weight reuse itself buys nothing.** LoopTitan
+  adds the pieces of a looped MoE one at a time at matched stored
+  parameters, training FLOPs and KV cache (within 5%), then compares with a
+  non-revisit control: same shape, no shared weights (Tian et al. 2026,
+  arXiv:2611.34821). `[empirical, below 1e20 FLOPs, one dataset, test loss
+  only]`
+  - Full looped recipe: −6.3 mBPB. Non-revisit control: −7.0. The revisit
+    step itself is +0.7, inside a ±2.1 noise band (Fig. 1, AdamW); under
+    Muon it is +0.6 within ±1.0.
+  - The gains come from shape (deeper, narrower, finer experts: −4.5) and
+    layout plus residual scale (−2.6).
+  - Switching AdamW to Muon gains 23.6 mBPB, 3.7 times the whole recipe
+    (Fig. 5a).
+  - `[proven, in their setting]` The residual scale acts as a lower learning
+    rate on revisited layers (Prop. 1). It helps under AdamW and disappears
+    under Muon.
+  - Three seeds for 9 models; one seed for the rest.
 
-Verdict: looping moves the parameter-efficiency frontier. For language
-modelling at matched compute, the only claimed win is Loopback's small one
-from a single group, with single runs at scale.
+Verdict: looping moves the parameter-efficiency frontier. Matched-compute
+wins now exist, in Loopback and in looped MoE up to 69B total. The
+best-controlled study attributes them to shape, residual scale and optimizer,
+not to sharing weights. `[empirical, one group each]`
 
 ### 3. Boundary
 
@@ -168,6 +209,14 @@ from a single group, with single runs at scale.
   are added, but extra visits never lowered its loss. A loop retrofitted
   into a 0.5B model holds to about 1.5x its trained depth (see
   [latent reasoning at scale](latent-reasoning-scaling.md)).
+  - Knowledge falls hardest. Ouro-1.4B (trained at 4 loops) scores 44.0 /
+    35.8 / 16.7 on TriviaQA and 68.3 / 64.6 / 53.1 on MMLU at 4 / 8 / 16
+    loops (Liu et al. 2026, arXiv:2611.37814, Table 3).
+  - A small add-on step controller (RLD, under 5M parameters, base frozen)
+    keeps TriviaQA flat: 43.4 at 16 loops, and 43.4 at 32 loops (Fig. 1),
+    which is beyond its own training range of 2 to 16. It costs 2.6 MMLU
+    points at the default depth. The fix is step-size control, not
+    halting. `[empirical, self-reported]`
 
 ### 4. Lineage
 
@@ -191,9 +240,19 @@ from a single group, with single runs at scale.
 
 ### 5. Measurement
 
-- **Always report three baselines:** the same model run once (matched
-  parameters), a deeper model (matched FLOPs) and a written chain of
-  thought at matched inference FLOPs. Most papers report only the first.
+- **Always report four baselines:** the same model run once (matched
+  parameters), a deeper model (matched FLOPs), a same-shape model without
+  shared weights (LoopTitan's non-revisit control, arXiv:2611.34821) and a
+  written chain of thought at matched inference FLOPs. Most papers report
+  only the first.
+- **Match the optimizer.** In LoopTitan, switching AdamW to Muon is worth
+  3.7 times the whole looped recipe, and the residual-scale gain vanishes
+  under Muon. A looped model and its baseline trained with different
+  optimizers say nothing about looping.
+- **State the matching basis.** The survey by Le et al. (arXiv:2611.35712,
+  Table 10) lists what to match: parameters, tokens, training FLOPs,
+  inference FLOPs and measured runtime. Adaptive-depth savings are often
+  arithmetic estimates, not measured throughput.
 - **Split tasks by type.** Saunshi et al. show that the average hides
   opposite effects: memorization drops, reasoning rises.
 - **Loop-count sweeps beyond the trained range,** to separate learned
@@ -210,7 +269,10 @@ from a single group, with single runs at scale.
     ARC-AGI", https://arcprize.org/blog/hrm-analysis (2025). `[empirical,
     independent]`
 - **What would falsify core idea 1:** a looped model that beats a
-  FLOP-matched deeper model on perplexity at 1B or above.
+  FLOP- and parameter-matched non-revisit control of the same shape, with
+  the same optimizer, on perplexity at 1B or above. Meituan's looped MoE
+  beats a FLOP-matched model at 7.4B total (the old test), but was not
+  compared with a same-shape control.
 
 ### 6. Adoption
 
@@ -226,8 +288,22 @@ from a single group, with single runs at scale.
   - Late entry, where new tokens skip the early loops: 5.2x greedy-exact on
     Ouro-2.6B and up to 8.4x on Huginn (Jin et al. 2026, arXiv:2611.24576,
     abstract only).
+- **Conversion at larger scale:** LoopRes turns pretrained Qwen3 models
+  from 1.7B to 30B-A3B into looped ones, with attention over earlier loops.
+  At 2x per-token compute, AIME, IMO-AnswerBench and LiveCodeBench averages
+  rise from 42.9 to 51.5 at 8B and from 55.1 to 60.6 at 30B-A3B (Zhao et al.
+  2026, arXiv:2611.31094, Table 3; code released). This is not FLOP-matched
+  against plain fine-tuning. `[empirical, self-reported]`
+- **Industry-scale training:** Meituan trained looped MoE models of 51B and
+  69B total parameters on 1T tokens (arXiv:2611.34276). LoopTitan released
+  17 models with open infrastructure (arXiv:2611.34821).
+- **Systems support:** a pipeline-parallel training system for
+  depth-recurrent models (Xi et al. 2026, arXiv:2611.30581, abstract only).
 - **Research volume is rising** in 2026 (Loopback, Late Entry, LLoCoT,
-  LOTUS). No frontier lab is known to ship a looped model.
+  LOTUS). The week of 23 November alone brought eight or more looped
+  papers, and looped conversion spread to vision and diffusion models
+  (LoopDVR, Distill to Loop, LoopedWAM, DyLoMo-DiT; Hugging Face metadata
+  only). No frontier lab is known to ship a looped model.
   `[interpretation]`
 
 ### 7. Combination
@@ -246,7 +322,12 @@ from a single group, with single runs at scale.
   context, loops in depth). See [associative memory](associative-memory.md)
   for the memory side.
 - **Looping as test-time compute.** Adaptive depth is a dial like sampling
-  more chains. Whether it is a cheaper dial at equal FLOPs is open.
+  more chains. First evidence that it is the cheaper dial: LoopRes plots
+  score against decode TFLOPs per response as the written-reasoning budget
+  grows from 1K to 30K tokens, and looping has a steeper slope and a higher
+  ceiling at 1.7B to 8B on math and code (arXiv:2611.31094, Fig. 1b/c and
+  Fig. 11). `[empirical, self-reported, read from figures; no crossover
+  numbers given]`
 
 ## L2 Mechanism
 
@@ -295,6 +376,10 @@ parts:
   KV cache, because tokens that stop early have no keys at deeper loops.
 - **Late entry:** new tokens skip the early loops and join the final `K`
   over a fully computed context (Jin et al. 2026).
+- **Depth-aware step control:** instead of deciding when to stop, RLD
+  scales each loop's update by a per-token step size and clips its norm, so
+  extra loops change the state less (arXiv:2611.37814). This is what keeps
+  Ouro stable past its trained depth (Boundary).
 
 ### Why loops favour reasoning over memorization
 
@@ -303,7 +388,23 @@ one more digit" is the same operation each time, so shared weights fit it
 well. Stored facts are not repeated operations. They need distinct
 parameters, and looping does not add any. That is consistent with both the
 iso-FLOP results (core idea 1) and the knowledge-capacity result (core
-idea 2). It is also the same split as in
+idea 2).
+
+Two qualifications from 2026-11 papers:
+- **The memorization loss comes with fewer parameters.** In Saunshi et al.
+  the looped model has half the parameters of the deeper one. When the
+  saved parameters are put back as extra experts, knowledge benchmarks rise
+  instead of falling (Meituan, arXiv:2611.34276, up to 69B total).
+  `[empirical, single runs]`
+- **Loops move when facts become readable, not how many are stored.**
+  Probes on a small looped model (about 5M parameters, synthetic facts)
+  find the same stored bits at 1, 4 and 8 loops. Facts become readable
+  earlier in depth than in untied models of equal depth: half the final
+  readability at 0.23–0.65 of depth, against 0.81–0.99. With supervision at
+  every loop, facts are readable after loop 1 (Massoli et al. 2026,
+  arXiv:2611.28808). `[empirical, 5 seeds, tiny scale]`
+
+The split is also the same as in
 [latent reasoning at scale](latent-reasoning-scaling.md): loops for
 reasoning, parameters for knowledge.
 
@@ -340,26 +441,62 @@ Planned outline (fill with `/deepen looped-transformers L3`):
 | 16 | Grau García et al. 2026, "From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers" (LLoCoT), arXiv:2610.11472 | Looped refinement of latent slots for code. | abstract only |
 | 17 | Huang, Dwivedi, Ma, Moreno & Liu 2026, "Latent Feedback Is a Compute and Data Amplifier", arXiv:2611.20404 | Feedback across tokens instead of loops in depth; the cost contrast in Combination. | abstract (this card); spot-checked on the latent-reasoning card |
 | 18 | Chen, Zhou, Yang & Yang 2026, "Rethinking Fixed-Horizon Latent Reasoning", arXiv:2611.24001 | Overlong latent chains hurt; covers latent chains, not loops. | abstract only |
+| 19 | Tian, Lu, Wu et al. 2026, "LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?", arXiv:2611.34821 | Read right after Loopback: the same-shape control that separates weight reuse from design and optimizer. | yes (full text, alphaXiv, helper read; spot-check numbers) |
+| 20 | Bai, Qin, Liu et al. 2026, "Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation", arXiv:2611.34276 | Matched-budget looped MoE at 51B and 69B total; knowledge not lost. | yes (full text, alphaXiv, helper read; spot-check numbers) |
+| 21 | Liu, Guo, Wang et al. 2026, "Rectifying Latent Dynamics inside Looped Transformers", arXiv:2611.37814 | Collapse past trained depth, and a step-size fix. | yes (full text, alphaXiv, helper read; spot-check numbers) |
+| 22 | Zhao, Xu, Wang et al. 2026, "Unlocking the Power of Loops in Pretrained LLMs with Loop Residuals", arXiv:2611.31094 | Converting Qwen3 up to 30B-A3B; loops against longer written reasoning at matched decode FLOPs. | yes (full text, alphaXiv, helper read; spot-check numbers) |
+| 23 | Massoli, Padrés Masdemont, Ros Giralt & Behboodi 2026, "When do stored facts become available in looped transformers?", arXiv:2611.28808 | Probes of when facts become readable across loops. | yes (full text, alphaXiv, helper read) |
+| 24 | Le, Doan, Dao et al. 2026, "Looped Transformers: When Does Recurrence Pay Off?", arXiv:2611.35712 | Survey; a checklist of what to match. | yes (full text, alphaXiv, helper read) |
 
 ## Open questions
 
 - [ ] Does the iso-FLOP split (worse memorization, better reasoning) hold at
-      7B and above, and on standard math and code benchmarks?
+      7B and above, and on standard math and code benchmarks? (Partly
+      answered: at matched total parameters, looped MoE up to 69B total
+      gains on knowledge and more on BBH, arXiv:2611.34276. The split at
+      fewer parameters is untested at 7B+.)
 - [ ] Which explains Loopback's small matched-compute win where Saunshi et
       al.'s plain loops lose: residual design, less weight sharing, or
       shorter training (20 against about 250 tokens per parameter)? Does
-      the win survive longer training and more seeds?
+      the win survive longer training and more seeds? (Partly answered: in
+      MoE, LoopTitan traces matched-budget gains to shape, residual scale
+      and optimizer, not weight reuse, below 1e20 FLOPs, arXiv:2611.34821.
+      Training length is untested.)
 - [ ] At matched inference FLOPs, does a looped model beat a written chain
-      of thought on math or code?
-- [ ] Does running a looped model past its trained depth hurt for the same
-      reason overlong latent chains do (arXiv:2611.24001 covers only latent
-      chains)? Does learned halting fix it?
+      of thought on math or code? (First evidence, from figures only:
+      LoopRes favours looping at 1.7B–8B, arXiv:2611.31094.)
+- [x] Does running a looped model past its trained depth hurt? Yes:
+      Ouro-1.4B loses most on knowledge (TriviaQA 44.0 → 16.7 at 4 → 16
+      loops), and a step-size controller, not halting, keeps it flat
+      (arXiv:2611.37814). Whether the cause is the same as for overlong
+      latent chains (arXiv:2611.24001) is not shown.
+- [ ] Does learned halting fix collapse past trained depth as well as
+      step-size control does, and does RLD-style step control hold far
+      beyond its training range (it is tested at 32 loops on TriviaQA only,
+      after training on 2 to 16) and on reasoning tasks?
 - [ ] Do the loop counts trained models need on state-tracking tasks grow
       like `log n`, as the depth theory predicts?
 - [ ] Do late-entry and early-exit speedups keep accuracy on harder
-      reasoning benchmarks at 7B and above?
+      reasoning benchmarks at 7B and above? (On synthetic facts, supervising
+      every loop makes recall readable after loop 1, arXiv:2611.28808.)
+- [ ] Does Meituan's looped-MoE gain survive LoopTitan's same-shape
+      non-revisit control and the Muon optimizer at 50B+ total parameters?
 
 ## Superseded
+
+### Loopback is the only claimed matched-compute win (superseded 2026-11-30)
+
+- **Claimed:** "For language modelling at matched compute, the only claimed
+  win is Loopback's small one from a single group, with single runs at
+  scale." Trade-off verdict, 2026-11-25, based on Ouyang et al.
+  (arXiv:2611.07226) and Saunshi et al. (arXiv:2502.17416).
+- **Replaced by:** Meituan's looped MoE beats a non-looped MoE at matched
+  parameters, FLOPs and tokens up to 69B total (arXiv:2611.34276), and
+  LoopTitan shows, in its own smaller recipe, that a same-shape model
+  without shared weights gets the same gain (arXiv:2611.34821).
+- **Why it still matters:** the question moved from "can loops win at
+  matched compute?" to "is the win due to looping at all?". The old
+  falsification test (beat a FLOP-matched deeper model) turned out too weak.
 
 ## Archive
 
@@ -393,3 +530,25 @@ Planned outline (fill with `/deepen looped-transformers L3`):
     and amended proposed core idea 1.
   - Ouro: verified the extrapolation tables, the exit-gate training and
     the capacity setup; added the MMLU against MATH500 split.
+- 2026-11-30: applied radar 2026-W48 updates 1–5 (approved by the user).
+  - Trade-off: added Meituan's matched-budget looped MoE (2611.34276) and
+    LoopTitan's same-shape control (2611.34821); rewrote the verdict and
+    moved the old one to Superseded.
+  - L0 and core ideas 1–2 (still proposed): qualified the memorization
+    trade-off; added the looped-MoE evidence and the stored-facts probes.
+  - Boundary: added RLD's collapse numbers and step-size fix (2611.37814).
+  - Measurement: four baselines (adds the non-revisit control), optimizer
+    matching, the survey's matching checklist (2611.35712); tightened the
+    falsification test for core idea 1.
+  - Adoption: LoopRes conversions up to 30B-A3B, Meituan's 1T-token runs,
+    LoopTitan's released models, a pipeline-parallel system and vision
+    conversions.
+  - Combination: LoopRes as first evidence that loops beat longer written
+    reasoning at matched decode FLOPs.
+  - L2: depth-aware step control; two qualifications to "why loops favour
+    reasoning" (2611.34276, 2611.28808).
+  - L4: rows 19–24. Open questions: one closed, three partly answered, two
+    added.
+  - Sources: full texts read through alphaXiv by a helper agent for the
+    radar; titles, authors and dates checked in Semantic Scholar except
+    2611.37814 and 2611.35712 (alphaXiv only).

@@ -1,7 +1,7 @@
 # What limits how much an associative memory can store and retrieve?
 
 Status: draft
-Last updated: 2026-11-24
+Last updated: 2026-11-30
 Related: [attention efficiency](attention-efficiency.md) ·
 [test-time training](test-time-training.md) ·
 [state space models](state-space-models.md) ·
@@ -84,8 +84,13 @@ Where the analogy breaks:
     - the zero-temperature read gives 99.8%.
 - **Recent work mostly changes the cost of a big state, not the frontier
   itself:**
-  - Delta-rule writes use the same state better: they correct an old entry
-    instead of piling a new one on top.
+  - Delta-rule writes can correct an old entry instead of piling a new one
+    on top. With random keys this buys no extra capacity at matched state:
+    linear attention and DeltaNet both hold about `S/32` pairs (Lindqvist &
+    Orvieto 2026, arXiv:2611.32969) `[empirical, one task family]`. Their
+    advantage, if any, must come from overwriting or correlated keys. In one
+    stress setting (4,096 pairs, 16K context, one layer), DeltaNet still
+    recalls 84.0% against 73.7%.
   - Sparse Delta Memory (Cabannes et al. 2026, arXiv:2607.07386) and
     Fast-weight Product Key Memory (Zhao & Jones 2026, arXiv:2601.00671) make
     the state much larger at fixed compute per token by reading and writing
@@ -157,6 +162,20 @@ Where the analogy breaks:
   values, no key set keeps the mean squared crosstalk within `ε²` once
   `n > d(1+ε²)` (Abdulla et al. 2026, TANSAR, arXiv:2611.12374). The bound
   holds for any key distribution; what it means for real keys is in L2.
+- `[empirical]` **Recall grows about linearly with state size.** On MQAR with
+  random keys, recalled pairs fit `S/32.1` for linear attention and `S/32.3`
+  for DeltaNet, where `S` = heads × `d_k` × `d_v` (vocabulary 8,192; 5 seeds ×
+  4 learning rates). The fit is about `S/36` at vocabulary 32,768, and copying
+  scales at about `S/30`.
+  - At fixed `S`, parameter count (0.27M–4.4M) and head layout barely matter.
+  - Gated variants learn more slowly at the same `S`: at `S = 1024` with 48
+    or 64 pairs, linear attention recalls 0.74 or 0.59, KDA 0.59 or 0.43.
+  - Source: Lindqvist & Orvieto 2026, arXiv:2611.32969, Figs. 2–5. Small
+    synthetic models, one task family. It matches the linear-in-state result
+    for Mamba in Koren et al. (arXiv:2609.07681) (unverified: cited by the
+    paper, not checked here).
+  - This puts a measured constant, roughly 32 state numbers per random pair,
+    under the counting bound above.
 - `[empirical]` **How pretrained linear-attention models degrade.** In
   pretrained GLA and Gated DeltaNet models:
   - Recall and editability fall as **memory load** grows. The elapsed context
@@ -218,7 +237,8 @@ Where the analogy breaks:
 
 - **Capacity curve at fixed state.** Run MQAR at one state size while
   increasing the number of key-value pairs. Report the number of pairs at
-  which accuracy drops, not a single accuracy.
+  which accuracy drops, not a single accuracy. The reference point for random
+  keys is about `S/32` pairs (arXiv:2611.32969).
 - **Correlated keys.** Compare real (semantic) keys with random keys at the
   same dimension. TANSAR shows a large drop: 58 against 257 pairs at
   `ε = 0.5`.
@@ -232,9 +252,25 @@ Where the analogy breaks:
   - Toaster gives the template: widen the baseline's state, by trading heads
     for wider heads at a fixed backbone, until it matches the new method.
   - Then report both gaps: at matched parameters and at matched state.
+  - State Space Attention (Çakar & Pehlevan 2026, arXiv:2611.33625) matches
+    persistent state in bytes, about 54 MiB for every model at about 400M
+    parameters (one seed, Table 2).
+    - Bounded exact KV chunks with a learned evictor tie Gated DeltaNet on
+      MQAR (99.95 against 99.97).
+    - They win on 16-hop composition (99.5 against 25.6, chance), and lose on
+      RULER at 8K (56.4 against 68.9).
+    - At 3M parameters and equal bytes, 30 bf16 chunks beat 14 fp32 chunks.
+- **Equal recall training.** Compare architectures only after the same
+  recall-oriented training. In a 340M linear model on 15B tokens, in-context
+  sentence repetition plus a loss that upweights long-context-dependent
+  tokens adds +18.5 points on extraction, at +2.0 perplexity
+  (arXiv:2611.32969, one seed per arm) `[empirical]`. Part of the recall gap
+  to softmax is a training incentive, not storage.
 - **Falsifiers.**
   - If a delta-rule model's capacity curve matched a Hebbian model's at the
-    same state size, the delta rule's claimed advantage would fail.
+    same state size, the delta rule's claimed advantage would fail. This has
+    now happened for random keys (about `S/32` for both, arXiv:2611.32969).
+    The test that remains is correlated keys.
   - If a sparse-addressed memory lost its advantage once compared at equal
     state bytes, not only equal FLOPs, its claim to move the frontier would
     fail.
@@ -278,6 +314,9 @@ Where the analogy breaks:
     does in TANSAR.
   - So delta-rule writing may recover part of the capacity that semantic keys
     lose.
+  - With random keys there is nothing to recover: delta-rule and Hebbian
+    capacity are about equal at matched state (arXiv:2611.32969). Correlated
+    keys are where this speculation can be tested.
   - KRA (arXiv:2611.23896) now builds the exact version as a layer. It keeps
     a covariance `P` of past keys and writes along `P k` instead of `k`.
   - It has not measured capacity at matched state, so the capacity claim stays
@@ -331,6 +370,9 @@ arXiv:2008.02217).
   - Then write only the error.
   - With unit `k` and `β = 1`, the update makes `S k = v` exactly for the
     newest key. It disturbs older keys only through their overlap with `k`.
+  - With random, nearly orthogonal keys, that overlap is small, so the
+    correction rarely matters. This is why both rules hold about `S/32` random
+    pairs (arXiv:2611.32969). `[interpretation]`
 - Readout for both: `ŷ = S q`.
 
 **Mapping to sequence-model layers** (see
@@ -425,17 +467,21 @@ Details already moved here from the reading layer (curation, 2026-11-24):
 | 18 | Chen, Wang & Xu 2026, "Kernel Ridge Attention", arXiv:2611.23896 | Recursive-least-squares writes; Kalman and kernel-ridge links | yes (full text) |
 | 19 | Li, Behrouz, Deng, Kacham, Al-Rfou, Razaviyayn & Mirrokni 2026, "Toaster", arXiv:2611.23648 | MLP-state memory, with a state-matched control | yes (full text) |
 | 20 | Mohsenvand 2026, "Attention at Absolute Zero", arXiv:2611.11937 | Zero-temperature limit of softmax; fixed `β` failing at scale | yes (full text) |
+| 21 | Lindqvist & Orvieto 2026, "Eliciting the Recall Capacity of Linear Attention", arXiv:2611.32969 | Recall about `S/32` pairs; delta rule equals Hebbian on random keys; recall-oriented training | yes (full text) |
+| 22 | Çakar & Pehlevan 2026, "State Space Attention: Learning Context-Dependent Memory Retention", arXiv:2611.33625 | Exact KV chunks against Gated DeltaNet at matched state bytes | yes (full text) |
 
 ## Open questions
 
-- [ ] What is the capacity of a `d × d` matrix memory written with the delta
-      rule versus pure Hebbian (outer-product) writing? (2026-W47: TANSAR
-      bounds the Hebbian side under correlated keys; the delta-rule side is
-      still missing.)
-- [ ] Does delta-rule writing recover the capacity that semantically
-      correlated keys lose under Hebbian writing (TANSAR: 58 against 257
-      pairs)? (2026-W47 update: KRA builds the least-squares write, but
-      tests it only at about 2x state.)
+- [x] What is the capacity of a `d × d` matrix memory written with the delta
+      rule versus pure Hebbian (outer-product) writing? Answered for random
+      keys (2026-W48): about the same, `S/32` pairs at matched state for
+      DeltaNet and linear attention (arXiv:2611.32969). The correlated-key
+      case continues in the next question.
+- [ ] With correlated keys, does delta-rule writing beat Hebbian writing's
+      capacity at matched state, recovering what semantic keys lose (TANSAR:
+      58 against 257 pairs under Hebbian writing)? (2026-W47: KRA builds the
+      least-squares write, but tests it only at about 2x state. 2026-W48:
+      random keys show no difference, so correlated keys are the test.)
 - [ ] At matched state bytes, does a recursive-least-squares write beat the
       delta rule on MQAR capacity, especially with correlated keys? Does
       KRA's gain disappear at matched state, as most of Toaster's does?
@@ -445,6 +491,17 @@ Details already moved here from the reading layer (curation, 2026-11-24):
       when compared at equal state bytes, not only at equal FLOPs?
 - [ ] In hybrids where the KV layers carry recall, how small can the
       recurrent state get before quality drops?
+
+## Superseded
+
+- **"Delta-rule writes use the same state better: they correct an old entry
+  instead of piling a new one on top."** (Trade-off, until 2026-11-30.)
+  - Replaced because, at matched state with random keys, DeltaNet and linear
+    attention hold the same number of pairs, about `S/32` (Lindqvist &
+    Orvieto 2026, arXiv:2611.32969).
+  - The correction mechanism is real, but it does not raise random-key
+    capacity. The claim now stands only for overwrite and, untested, for
+    correlated keys.
 
 ## Log
 
@@ -479,3 +536,16 @@ Details already moved here from the reading layer (curation, 2026-11-24):
   - Moved the unverified `0.144` constant and the zero-temperature limits
     from Boundary to L3.
   - Nine proposals wait for approval.
+- 2026-11-30: applied the [2026-W48 radar](../radar/2026-W48.md).
+  - Added to Boundary: recall grows about linearly with state, about `S/32`
+    random pairs (arXiv:2611.32969).
+  - Trade-off: qualified the delta-rule advantage; the old wording moved to
+    Superseded.
+  - Added to Measurement: the `S/32` reference point, State Space Attention
+    as a matched-byte comparison, equal recall-oriented training, and the
+    random-key falsifier result.
+  - Added notes to Combination and L2, and L4 sources 21–22.
+  - Closed the delta-versus-Hebbian question for random keys and merged its
+    correlated-key part into the next question.
+  - Numbers come from a helper agent's full-text alphaXiv read; metadata
+    checked with Semantic Scholar.

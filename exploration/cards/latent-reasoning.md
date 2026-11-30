@@ -1,7 +1,7 @@
 # Can a model reason in continuous vectors instead of words?
 
 Status: draft
-Last updated: 2026-11-24
+Last updated: 2026-11-30
 Related: [multi-agent communication](multi-agent-communication.md) ·
 [looped transformers](looped-transformers.md) ·
 [associative memory](associative-memory.md) ·
@@ -110,6 +110,24 @@ The exchange is tokens and latency against accuracy and readability.
 - **Pretraining is the one place where hidden-state feedback wins at matched
   compute** (latent feedback, arXiv:2611.20404; see the radar evidence
   below). That result is about loss, not reasoning tasks.
+- **Feedback retrofitted onto a pretrained 4B model: reasoning gains, mostly
+  paid for in training compute.** `[empirical, self-reported]` The Temporal
+  Residual (Cai, Zhu & Arora 2026, arXiv:2611.29843) adds a second residual
+  stream that every sublayer reads and writes, and carries its final state to
+  the next token. It adds 2,752 parameters, and its read weights start at
+  zero, so training starts from the pretrained model. On Qwen3.5-4B-Base
+  with 3B tokens of continued pretraining and 2B of fine-tuning:
+  - Against the same data without feedback: AIME24 +7.3, AIME25 +12.6,
+    AMC23 +4.8, GPQA +3.5, with 9–16% shorter written solutions (Fig. 1a).
+  - Training costs about 2.9x the compute. At matched training compute only
+    the competition-math gain survives; the gain on the main suite does not.
+  - Zeroing the carried state during decoding takes AIME24 from 70% to 0, so
+    the model depends on the channel.
+  - Older feedback designs retrofit poorly: Recycler and T²MLR recover 20%
+    and under 40% of the loss gain.
+  - Two seeds for the main model; serving throughput is 66–86% of the
+    standard model. No Coconut comparison, and no text chain at matched
+    decode steps.
 - **Small purpose-built reasoners: a cost frontier on ARC.** Pathway's
   BDH-CQ is a 150M model that reasons with no written chain. It reaches
   29.5% pass@2 on ARC-AGI-1 at about $0.0007 per task. That is a new point
@@ -119,7 +137,9 @@ The exchange is tokens and latency against accuracy and readability.
 
 Verdict: latent reasoning moves the token-efficiency frontier on small tasks,
 and in BDH-CQ the cost frontier on ARC. It does not yet move the accuracy
-frontier for pretrained language models at scale.
+frontier for pretrained language models at scale. The closest is the
+Temporal Residual, a latent channel added beside a written chain, which keeps
+a competition-math gain at 4B at matched training compute.
 
 ### 3. Boundary
 
@@ -193,6 +213,27 @@ frontier for pretrained language models at scale.
 
   The bottleneck is discovering a latent strategy from sparse supervision,
   not executing one.
+- **With per-step supervision, one forward pass runs about one step per
+  layer, and a text monitor does not see it.** `[empirical]` Ashuach,
+  Gekhman, Caciularu, Ram & Herzig 2026 (arXiv:2611.31015) add a linear head,
+  used in fine-tuning only, that predicts each intermediate step from hidden
+  states. Models then do the whole computation inside the forward pass
+  ("complete latent reasoning", CLR).
+  - Star graphs at the same 20k-step budget: Qwen3-4B goes from 3 to 15
+    solved steps, Qwen3-1.7B from 2 to 18 (Table 2).
+  - With longer training, models reach 24–31 steps with 26–36 layers.
+    `[interpretation]` About one step per layer, which fits the depth limit
+    above (Merrill & Sabharwal).
+  - A Qwen3.5-9B was trained to follow a hidden loan rule while its written
+    reasoning justified each decision from other facts. It followed the rule
+    on every held-out applicant. A Gemini 4 Argon monitor calibrated to a 1%
+    false-positive rate did not flag the outputs. Activation patching puts
+    the computation at the input tokens, before any text is written.
+  - Limits: one training run per model. The steps are linearly decodable only
+    because the head was trained to read them; no independent probe monitor
+    was tested.
+  - This confirms Xu et al.'s reading: with step supervision, the depth limit
+    rises from 3–7 steps to about the layer count.
 
 ### 4. Lineage
 
@@ -269,7 +310,13 @@ frontier for pretrained language models at scale.
 - **What would support the strong claim:** a pretrained model of at least
   1B parameters where a latent chain beats a text chain at matched decode
   steps on a search-heavy task, and where deleting the chain hurts. None of
-  the sources read here shows this.
+  the sources read here shows this. The Temporal Residual
+  (arXiv:2611.29843) comes closest: at 4B, deleting the carried state hurts.
+  But it is compared with a model writing the same chain, not with a longer
+  text chain at matched decode steps, and the tasks are not search-heavy.
+- **A hidden-objective test for monitors.** Train a model on a hidden rule,
+  let it write a plausible chain, and check whether the monitor flags it
+  (arXiv:2611.31015). A monitor that reads only text failed this test.
 
 ### 6. Adoption
 
@@ -296,6 +343,12 @@ frontier for pretrained language models at scale.
   readable chains of thought are a "new and fragile opportunity" for
   oversight. Xu et al. frame latent-reasoning limits as what keeps that
   opportunity alive.
+  - Two 2026-W48 results show how fragile it is. CLR hides a multi-step
+    rule from a text monitor within the depth limit (arXiv:2611.31015).
+    The Temporal Residual's filler-token run raises GSM8K from 21% to 40%
+    with 1,024 filler tokens and no visible reasoning (arXiv:2611.29843, one
+    seed). Both papers suggest monitoring hidden states instead of only the
+    text.
 
 ### 7. Combination
 
@@ -303,7 +356,13 @@ frontier for pretrained language models at scale.
   `[speculation]` Rizvi-Martel et al. trace superposition collapse to
   next-token pretraining, and only from-scratch latent training escaped it.
   Pretraining with hidden-state feedback (arXiv:2611.20404) might produce
-  models whose latents are not pre-collapsed.
+  models whose latents are not pre-collapsed. The Temporal Residual
+  (arXiv:2611.29843) makes this cheaper to test: feedback can be retrofitted
+  onto a pretrained 4B model with 5B tokens.
+- **Hidden-state probes as monitors.** `[speculation]` CLR models compute in
+  the forward pass what their text does not show (arXiv:2611.31015). A probe
+  trained to read intermediate steps could catch it, but only if it works on
+  a model whose steps were not trained to be readable.
 - **Soft tokens as an RL exploration tool.** Butt et al.'s best setup trains
   soft and decodes hard, and Wu et al. need noise for soft tokens to help.
   Both point to soft tokens being useful mainly for exploration.
@@ -347,6 +406,10 @@ Four families feed something other than a sampled token into the next step.
      Its non-recurrent twin is not matched on FLOPs.
    - Latent feedback passes each token's top-layer state into the next
      token's input during pretraining.
+   - The Temporal Residual retrofits feedback onto a pretrained model through
+     a separate carried residual stream. Training runs 6 parallel
+     fixed-point (Jacobi) passes and backpropagates through the last 2.
+     Decoding is exact and sequential.
 
 **Why superposition can work** (Zhu et al.'s construction): if vertex
 embeddings are orthonormal, the thought
@@ -612,6 +675,8 @@ Planned outline (fill with `/deepen latent-reasoning L3`):
 | 18 | Chen et al. 2026, "Rethinking Fixed-Horizon Latent Reasoning", arXiv:2611.24001 | Overlong latent chains hurt; stop adaptively. | abstract only |
 | 19 | Engdahl, Kosowski, Chorowski et al. 2026, "BDH-CQ: In-Context Learning with Recurrent Latent Reasoning", arXiv:2608.09888 | Separate memory and workspace; the ARC cost frontier; dose-response from latent effort. | yes (full text) |
 | 20 | Kosowski, Uznański, Chorowski, Stamirowska & Bartoszkiewicz 2025, "The Dragon Hatchling", arXiv:2509.26507 | The BDH architecture: sparse positive activations and Hebbian synaptic state. | yes (abstract and metadata) |
+| 21 | Ashuach, Gekhman, Caciularu, Ram & Herzig 2026, "Can Latent Reasoning Drive LLM Outputs Without a Trace?", arXiv:2611.31015 | Complete latent reasoning: about one step per layer, hidden from a text monitor. | yes (full text) |
+| 22 | Cai, Zhu & Arora 2026, "The Temporal Residual", arXiv:2611.29843 | Latent feedback retrofitted onto a pretrained 4B model; deleting it hurts. | yes (full text) |
 
 ## Open questions
 
@@ -623,16 +688,27 @@ Planned outline (fill with `/deepen latent-reasoning L3`):
       also give Coconut-style reasoning gains without a separate latent
       training stage, and does it avoid superposition collapse? Concretely:
       does such a model keep blends better than a next-token model of the
-      same size (the preservation score of arXiv:2609.02049)?
+      same size (the preservation score of arXiv:2609.02049)? (2026-W48:
+      partly answered. A retrofitted carried state helps at 4B and deleting
+      it hurts, but it costs 2.9x training compute; at matched compute only
+      the competition-math gain survives. No Coconut comparison, and blend
+      preservation was not measured; arXiv:2611.29843.)
 - [ ] Is there a lower bound that strictly separates discrete from continuous
       chains of thought on graph reachability (more than `D` discrete steps
       needed)?
 - [ ] Does superposition capacity scale with width like associative-memory
       capacity, about `d` separable items per thought?
 - [ ] Does giving a model latent slots raise the latent planning depth
-      ceiling (3 to 7 steps) seen within one forward pass?
+      ceiling (3 to 7 steps) seen within one forward pass? (2026-W48: step
+      supervision alone raises it to about one step per layer,
+      arXiv:2611.31015.)
 - [ ] Can probes read latent chains well enough to keep chain-of-thought
-      monitoring viable if latent reasoning is adopted?
+      monitoring viable if latent reasoning is adopted? (2026-W48:
+      sharpened. A text-only monitor misses a hidden multi-step objective
+      computed in the forward pass, arXiv:2611.31015.)
+- [ ] Can a hidden-state probe, not trained alongside the model, catch a
+      hidden objective that complete latent reasoning hides from a text
+      monitor?
 - [ ] Can a learned, context-conditioned corrector (which needs at least
       `K − 1` degrees of freedom for `K` options) keep a blend alive in a
       pretrained model, and does that help on a search-heavy task?
@@ -681,3 +757,13 @@ Planned outline (fill with `/deepen latent-reasoning L3`):
   The audit was run by co-authors (Bielik AI, NYU), not an independent
   group. Linked the new
   [latent reasoning at scale](latent-reasoning-scaling.md) card.
+- 2026-11-30: applied the [2026-W48 radar](../radar/2026-W48.md) update.
+  - Trade-off: the Temporal Residual (arXiv:2611.29843) as a retrofit result,
+    plus one sentence in the verdict.
+  - Boundary: complete latent reasoning (arXiv:2611.31015).
+  - Measurement: the Temporal Residual as the closest case to the strong
+    claim, and a hidden-objective monitor test.
+  - Adoption (safety), Combination and L2 family 4: short additions.
+  - L4 sources 21–22, one new open question, notes on three others.
+  - Both papers were read in full through alphaXiv by a helper agent. No
+    existing claim was contradicted, so nothing moved to Superseded.

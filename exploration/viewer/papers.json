@@ -1,4 +1,15 @@
 {
+ "1603.08983": {
+  "found": true,
+  "title": "Adaptive Computation Time for Recurrent Neural Networks",
+  "authors": [
+   "Alex Graves"
+  ],
+  "year": "2016",
+  "category": "cs.NE",
+  "summary": "This paper introduces Adaptive Computation Time (ACT), an algorithm that allows recurrent neural networks to learn how many computational steps to take between receiving an input and emitting an output. ACT requires minimal changes to the network architecture, is deterministic and differentiable, and does not add any noise to the parameter gradients.",
+  "checked": "2026-11-26"
+ },
  "1606.01164": {
   "found": true,
   "title": "Dense Associative Memory for Pattern Recognition",
@@ -25,6 +36,21 @@
   "category": "math.PR",
   "summary": "In [7] Krotov and Hopfield suggest a generalized version of the well-known Hopfield model of associative memory. In their version they consider a polynomial interaction function and claim that this increases the storage capacity of the model. We prove this claim and take the \"limit\" as the degree of the polynomial becomes infinite, i.e. an exponential interaction function.",
   "checked": "2026-11-24"
+ },
+ "1807.03819": {
+  "found": true,
+  "title": "Universal Transformers",
+  "authors": [
+   "Mostafa Dehghani",
+   "Stephan Gouws",
+   "Oriol Vinyals",
+   "Jakob Uszkoreit",
+   "Łukasz Kaiser"
+  ],
+  "year": "2018",
+  "category": "cs.CL",
+  "summary": "Recurrent neural networks (RNNs) sequentially process data by updating their state with each new data point, and have long been the de facto choice for sequence modeling tasks. However, their inherently sequential computation makes them slow to train.",
+  "checked": "2026-11-26"
  },
  "2006.16236": {
   "found": true,
@@ -207,6 +233,22 @@
   "summary": "Transformer architectures have led to remarkable progress in many state-of-art applications. However, despite their successes, modern transformers rely on the self-attention mechanism, whose time- and space-complexity is quadratic in the length of the input. Several approaches have been proposed to speed up self-attention mechanisms to achieve sub-quadratic running time; however, the large majority of these works are not accompanied by rigorous error guarantees.",
   "checked": "2026-11-24"
  },
+ "2301.13196": {
+  "found": true,
+  "title": "Looped Transformers as Programmable Computers",
+  "authors": [
+   "Angeliki Giannou",
+   "Shashank Rajput",
+   "Jy-yong Sohn",
+   "Kangwook Lee",
+   "Jason D. Lee",
+   "Dimitris Papailiopoulos"
+  ],
+  "year": "2023",
+  "category": "cs.LG",
+  "summary": "We present a framework for using transformer networks as universal computers by programming them with specific weights and placing them in a loop. Our input sequence acts as a punchcard, consisting of instructions and memory for data read/writes. We demonstrate that a constant number of encoder layers can emulate basic computing blocks, including embedding edit operations, non-linear functions, function calls, program counters, and conditional branches.",
+  "checked": "2026-11-26"
+ },
  "2302.13214": {
   "found": true,
   "title": "Fast Attention Requires Bounded Entries",
@@ -308,6 +350,20 @@
   "category": "cs.LG",
   "summary": "Recent theoretical work has identified surprisingly simple reasoning problems, such as checking if two nodes in a graph are connected or simulating finite-state machines, that are provably unsolvable by standard transformers that answer immediately after reading their input.",
   "checked": "2026-11-24"
+ },
+ "2311.12424": {
+  "found": true,
+  "title": "Looped Transformers are Better at Learning Learning Algorithms",
+  "authors": [
+   "Liu Yang",
+   "Kangwook Lee",
+   "Robert Nowak",
+   "Dimitris Papailiopoulos"
+  ],
+  "year": "2023",
+  "category": "cs.LG",
+  "summary": "Transformers have demonstrated effectiveness in in-context solving data-fitting problems from various (latent) models, as reported by Garg et al. However, the absence of an inherent iterative structure in the transformer architecture presents a challenge in emulating the iterative algorithms, which are commonly employed in traditional machine learning methods.",
+  "checked": "2026-11-26"
  },
  "2312.00752": {
   "found": true,
@@ -492,6 +548,22 @@
   "summary": "Self-attention performs well in long context but has quadratic complexity. Existing RNN layers have linear complexity, but their performance in long context is limited by the expressive power of their hidden states. We present a practical framework for instantiating sequence modeling layers with linear complexity and expressive hidden states. The key idea is to make the hidden state a machine learning model itself, and the update rule a step of self-supervised learning.",
   "checked": "2026-11-24"
  },
+ "2410.20672": {
+  "found": true,
+  "title": "Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA",
+  "authors": [
+   "Sangmin Bae",
+   "Adam Fisch",
+   "Hrayr Harutyunyan",
+   "Ziwei Ji",
+   "Seungyeon Kim",
+   "Tal Schuster"
+  ],
+  "year": "2024",
+  "category": "cs.CL",
+  "summary": "Large language models (LLMs) are expensive to deploy. Parameter sharing offers a possible path towards reducing their size and cost, but its effectiveness in modern LLMs remains fairly limited. In this work, we revisit \"layer tying\" as form of parameter sharing in Transformers, and introduce novel methods for converting existing LLMs into smaller \"Recursive Transformers\" that share parameters across layers, with minimal loss of performance.",
+  "checked": "2026-11-26"
+ },
  "2411.04996": {
   "found": true,
   "title": "Mixture-of-Transformers: A Sparse and Scalable Architecture for Multi-Modal Foundation Models",
@@ -656,6 +728,21 @@
   "summary": "We introduce SigLIP 2, a family of new multilingual vision-language encoders that build on the success of the original SigLIP. In this second iteration, we extend the original image-text training objective with several prior, independently developed techniques into a unified recipe -- this includes captioning-based pretraining, self-supervised losses (self-distillation, masked prediction) and online data curation.",
   "checked": "2026-11-24"
  },
+ "2502.17416": {
+  "found": true,
+  "title": "Reasoning with Latent Thoughts: On the Power of Looped Transformers",
+  "authors": [
+   "Nikunj Saunshi",
+   "Nishanth Dikkala",
+   "Zhiyuan Li",
+   "Sanjiv Kumar",
+   "Sashank J. Reddi"
+  ],
+  "year": "2025",
+  "category": "cs.CL",
+  "summary": "Large language models have shown remarkable reasoning abilities and scaling laws suggest that large parameter count, especially along the depth axis, is the primary driver. In this work, we make a stronger claim -- many reasoning problems require a large depth but not necessarily many parameters. This unlocks a novel application of looped models for reasoning.",
+  "checked": "2026-11-26"
+ },
  "2502.21074": {
   "found": true,
   "title": "CODI: Compressing Chain-of-Thought into Continuous Space via Self-Distillation",
@@ -671,6 +758,18 @@
   "category": "cs.CL",
   "summary": "Chain-of-Thought (CoT) reasoning enhances Large Language Models (LLMs) by encouraging step-by-step reasoning in natural language. However, leveraging a latent continuous space for reasoning may offer benefits in terms of both efficiency and robustness. Prior implicit CoT methods attempt to bypass language completely by reasoning in continuous space but have consistently underperformed compared to the standard explicit CoT approach.",
   "checked": "2026-11-24"
+ },
+ "2503.03961": {
+  "found": true,
+  "title": "A Little Depth Goes a Long Way: The Expressive Power of Log-Depth Transformers",
+  "authors": [
+   "William Merrill",
+   "Ashish Sabharwal"
+  ],
+  "year": "2025",
+  "category": "cs.LG",
+  "summary": "Recent theoretical results show transformers cannot express sequential reasoning problems over long inputs, intuitively because their computational depth is bounded. However, prior work treats the depth as a constant, leaving it unclear to what degree bounded depth may suffice for solving problems over short inputs, or how increasing the transformer's depth affects its expressive power.",
+  "checked": "2026-11-26"
  },
  "2504.07951": {
   "found": true,
@@ -738,6 +837,25 @@
   "summary": "The attention mechanism in Transformers is an important primitive for accurate and scalable sequence modeling. Its quadratic-compute and linear-memory complexity however remain significant bottlenecks. Linear attention and state-space models enable linear-time, constant-memory sequence modeling and can moreover be trained efficiently through matmul-rich parallelization across sequence length.",
   "checked": "2026-11-24"
  },
+ "2506.21734": {
+  "found": true,
+  "title": "Hierarchical Reasoning Model",
+  "authors": [
+   "Guan Wang",
+   "Jin Li",
+   "Yuhao Sun",
+   "Xing Chen",
+   "Changling Liu",
+   "Yue Wu",
+   "Meng Lu",
+   "Sen Song",
+   "Yasin Abbasi Yadkori"
+  ],
+  "year": "2025",
+  "category": "cs.AI",
+  "summary": "Reasoning, the process of devising and executing complex goal-oriented action sequences, remains a critical challenge in AI. Current large language models (LLMs) primarily employ Chain-of-Thought (CoT) techniques, which suffer from brittle task decomposition, extensive data requirements, and high latency.",
+  "checked": "2026-11-26"
+ },
  "2507.06203": {
   "found": true,
   "title": "A Survey on Latent Reasoning",
@@ -794,6 +912,27 @@
   "category": "cs.LG",
   "summary": "Associative Memories like the famous Hopfield Networks are elegant models for describing fully recurrent neural networks whose fundamental job is to store and retrieve information. In the past few years they experienced a surge of interest due to novel theoretical results pertaining to their information storage capabilities, and their relationship with SOTA AI architectures, such as Transformers and Diffusion Models.",
   "checked": "2026-11-24"
+ },
+ "2507.10524": {
+  "found": true,
+  "title": "Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation",
+  "authors": [
+   "Sangmin Bae",
+   "Yujin Kim",
+   "Reza Bayat",
+   "Sungnyun Kim",
+   "Jiyoun Ha",
+   "Tal Schuster",
+   "Adam Fisch",
+   "Hrayr Harutyunyan",
+   "Ziwei Ji",
+   "Aaron Courville",
+   "Se-Young Yun"
+  ],
+  "year": "2025",
+  "category": "cs.CL",
+  "summary": "Scaling language models unlocks impressive capabilities, but the accompanying computational and memory demands make both training and deployment expensive. Existing efficiency efforts typically target either parameter sharing or adaptive computation, leaving open the question of how to attain both simultaneously. We introduce Mixture-of-Recursions (MoR), a unified framework that combines the two axes of efficiency inside a single Recursive Transformer.",
+  "checked": "2026-11-26"
  },
  "2507.11473": {
   "found": true,
@@ -921,6 +1060,60 @@
   "category": "cs.NE",
   "summary": "The relationship between computing systems and the brain has served as motivation for pioneering theoreticians since John von Neumann and Alan Turing. Uniform, scale-free biological networks, such as the brain, have powerful properties, including generalizing over time, which is the main barrier for Machine Learning on the path to Universal Reasoning Models.",
   "checked": "2026-11-24"
+ },
+ "2510.04871": {
+  "found": true,
+  "title": "Less is More: Recursive Reasoning with Tiny Networks",
+  "authors": [
+   "Alexia Jolicoeur-Martineau"
+  ],
+  "year": "2025",
+  "category": "cs.LG",
+  "summary": "Hierarchical Reasoning Model (HRM) is a novel approach using two small neural networks recursing at different frequencies. This biologically inspired method beats Large Language models (LLMs) on hard puzzle tasks such as Sudoku, Maze, and ARC-AGI while trained with small models (27M parameters) on small data (around 1000 examples). HRM holds great promise for solving hard problems with small networks, but it is not yet well understood and may be suboptimal.",
+  "checked": "2026-11-26"
+ },
+ "2510.25741": {
+  "found": true,
+  "title": "Scaling Latent Reasoning via Looped Language Models",
+  "authors": [
+   "Rui-Jie Zhu",
+   "Zixuan Wang",
+   "Kai Hua",
+   "Tianyu Zhang",
+   "Ziniu Li",
+   "Haoran Que",
+   "Boyi Wei",
+   "Zixin Wen",
+   "Fan Yin",
+   "He Xing",
+   "Lu Li",
+   "Jiajun Shi",
+   "Kaijing Ma",
+   "Shanda Li",
+   "Taylor Kergan",
+   "Andrew Smith",
+   "Xingwei Qu",
+   "Mude Hui",
+   "Bohong Wu",
+   "Qiyang Min",
+   "Hongzhi Huang",
+   "Xun Zhou",
+   "Wei Ye",
+   "Jiaheng Liu",
+   "Jian Yang",
+   "Yunfeng Shi",
+   "Chenghua Lin",
+   "Enduo Zhao",
+   "Tianle Cai",
+   "Ge Zhang",
+   "Wenhao Huang",
+   "Yoshua Bengio",
+   "Jason Eshraghian"
+  ],
+  "year": "2025",
+  "category": "cs.CL",
+  "summary": "Modern LLMs are trained to \"think\" primarily via explicit text generation, such as chain-of-thought (CoT), which defers reasoning to post-training and under-leverages pre-training data.",
+  "checked": "2026-11-26"
  },
  "2511.20639": {
   "found": true,
@@ -1084,6 +1277,19 @@
   "category": "cs.CL",
   "summary": "Delta-rule linear attention improves recurrent memory updates by correcting what is already stored at the current write address before writing new content. However, the active correction is still anchored to that same write address. As a result, stale information stored at a different address cannot be actively removed before new content is written elsewhere. We propose Erase-then-Delta Attention (EDA), a memory update rule that decouples where to erase from where to write.",
   "checked": "2026-11-24"
+ },
+ "2606.31779": {
+  "found": true,
+  "title": "Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers",
+  "authors": [
+   "Ying Fan",
+   "Anej Svete",
+   "Kangwook Lee"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Language models typically reason via explicit chain-of-thought (CoT), generating intermediate steps token-by-token. Latent CoT offers an alternative: it performs multi-step reasoning in the model's hidden states, replacing decoded tokens with continuous representations for greater efficiency. However, existing latent CoT methods underperform explicit CoT beyond 1B parameters, and the gap widens with scale.",
+  "checked": "2026-11-26"
  },
  "2607.02770": {
   "found": true,
@@ -1920,6 +2126,17 @@
   "summary": "We introduce BDH-CQ, a reasoning model that combines in-context learning with recurrent latent reasoning. Inputs presented at inference time continuously update the model's recurrent memory; the model then solves a query through iterative computation in a high-dimensional latent space, without verbalizing its intermediate reasoning.",
   "checked": "2026-11-24"
  },
+ "2608.11233": {
+  "found": true,
+  "title": "Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets",
+  "authors": [
+   "Mark Shapiro"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "A dense, pretrained language model can be retrofitted with recurrent depth and learn an iterative latent transition that persists after outcome-only annealing. Qwen2.5-0.5B-Instruct is split into a Prelude, a weight-tied Recurrent Block, and a Coda, with an identity-preserving one-loop path and a re-entry bridge on later loops. At loop 1 the retrofit remains non-inferior to its base on a preregistered ARC battery. Three findings.",
+  "checked": "2026-11-26"
+ },
  "2608.23541": {
   "found": true,
   "title": "The Interaction Tax: When Communication Erases Diversity in Multi-Agent Teams",
@@ -1943,6 +2160,21 @@
   "category": "cs.LG",
   "summary": "LLMs latent-state reasoning methods replace discrete intermediate tokens with continuous states, such as weighted mixtures of token embeddings, to retain multiple possible reasoning directions rather than committing to one. Yet pretrained language models often fail to preserve these mixtures. We study why through a combination of theoretical analysis and controlled empirical investigations on a variety of models. We identify three independent, distinct sources of failure.",
   "checked": "2026-11-24"
+ },
+ "2609.07681": {
+  "found": true,
+  "title": "On the Recall Scaling Laws in Mamba: A Theoretical and Mechanistic Study via Hashing",
+  "authors": [
+   "Yuval Koren",
+   "Assaf Ben-Kish",
+   "Raja Giryes",
+   "Lior Wolf",
+   "Itamar Zimerman"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Associative Recall (AR) is the cognitive ability to learn and retrieve links between items in memory. In NLP, AR is used as a benchmark for evaluating the in-context memory capacity of architectures such as Mamba, and has been found to strongly correlate with language modeling performance. This paper explores AR from the perspective of mechanistic interpretability, aiming to reverse-engineer the exact internal algorithm used by Mamba to perform recall.",
+  "checked": "2026-11-30"
  },
  "2609.07816": {
   "found": true,
@@ -1989,6 +2221,18 @@
   "category": "cs.CV",
   "summary": "Most modern multimodal large language models (MLLMs) build on a pretrained visual encoder that provides a strong visual prior. Encoder-free MLLMs instead learn visual representations directly from raw pixels, offering a simple and unified architecture, but their scaling behavior has not been systematically characterized.",
   "checked": "2026-11-24"
+ },
+ "2609.35643": {
+  "found": true,
+  "title": "Not All Thinking is Created Equal: Latent Reasoning Discovers a Recurrent Search Algorithm for Depth Generalization",
+  "authors": [
+   "Huzi Cheng",
+   "Zhewei Zhang"
+  ],
+  "year": "2026",
+  "category": "cs.AI",
+  "summary": "Large Language Models can perform multi-step reasoning and improve task performance through different forms of intermediate computation, from token-based traces to computation carried out in latent space.",
+  "checked": "2026-11-26"
  },
  "2610.04686": {
   "found": true,
@@ -2776,6 +3020,21 @@
   "summary": "In long-context decoding, GPU memory (HBM) caps how many requests a GPU decodes at once. Sparse-attention models such as Qwen3.8-Flash-Next, DeepSeek V4.1-Flash and GLM-5.2 add an indexer: at every step it scores all past index entries with its own indexer cache, and attention reads the main KV of only the top-k entries.",
   "checked": "2026-11-24"
  },
+ "2611.25595": {
+  "found": true,
+  "title": "LoopedWAM: Looped World Action Models for Elastic Inference",
+  "authors": [
+   "Anh Dao",
+   "Xinxin Liu",
+   "Hang Yu",
+   "Jeffrey A Chan Santiago",
+   "Yuzhang Shang"
+  ],
+  "year": "2026",
+  "category": "cs.CV",
+  "summary": "World action models (WAMs) couple generative video modeling with robotic action prediction but typically require large video and action transformers, limiting deployment efficiency. We present LoopedWAM, a compact WAM that recurrently applies a shared six-block core in each expert, executing 30 transformer layers while storing only 12 blocks per expert.",
+  "checked": "2026-11-30"
+ },
  "2611.26020": {
   "found": true,
   "title": "FrontierReplay: Split-Free Exact Prefix Caching for Hybrid Language Models",
@@ -2803,5 +3062,549 @@
   "category": "cs.DC",
   "summary": "Hybrid architectures have become mainstream among open-weight language models. Their global-attention and bounded-state layers maintain heterogeneous caches whose demands vary with context length and concurrency. We present TideCache, a serving system on CPU--GPU superchips with three components for allocating GPU memory among caches and managing their residency across GPU and host memory.",
   "checked": "2026-11-24"
+ },
+ "2611.27973": {
+  "found": true,
+  "title": "MemOnce: A Scalable Memory Architecture for Large Language Models",
+  "authors": [
+   "Chang Nie",
+   "Chaoyou Fu",
+   "Songlin Liu",
+   "Yiqing Hu",
+   "Caifeng Shan"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "Deploying large language models (LLMs) in long-horizon and continual interactions requires maintaining reusable memory states for future inference, posing challenges for existing architectures. Standard Transformers accumulate layer-wise, token-level KV caches, incurring linear GPU memory growth and quadratic computational complexity as the context expands.",
+  "checked": "2026-11-30"
+ },
+ "2611.28227": {
+  "found": true,
+  "title": "Feedback Shortcut: Speculative Decoding for Latent Feedback Transformers",
+  "authors": [
+   "Benhao Huang",
+   "Xuezhe Ma",
+   "Hector Liu"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Feeding each position's top-layer hidden state back into the next position's input improves Transformer performance. However, this feedback breaks speculative decoding, since verifying a drafted token requires the top-layer state from its preceding position, which forces the draft to rely on an approximate stand-in.",
+  "checked": "2026-11-30"
+ },
+ "2611.28808": {
+  "found": true,
+  "title": "When do stored facts become available in looped transformers?",
+  "authors": [
+   "Fabio Valerio Massoli",
+   "Arnau Padrés Masdemont",
+   "Jordi Ros Giralt",
+   "Arash Behboodi"
+  ],
+  "year": "2026",
+  "category": "cs.AI",
+  "summary": "Looped transformers do not acquire new knowledge during a forward pass. Prior work shows that they store as many bits in their weights as non-looped models. It remains unclear how recurrence makes this knowledge available during inference. We study this question using synthetic factual recall and multi-hop reasoning, measuring depth-resolved readable information in bits with native readouts and tuned lenses.",
+  "checked": "2026-11-30"
+ },
+ "2611.29664": {
+  "found": true,
+  "title": "Position-Skipped Distillation of Sparse-Attention Indexers: Train Short, Serve Long",
+  "authors": [
+   "Fu Dai",
+   "Haodi Quan",
+   "Kamal Taha"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "Top-k sparse attention relies on an indexer, a lightweight per-layer module that ranks cached tokens so attention covers only the k highest-scoring ones. Indexers are usually distilled from dense attention at the full serving length, so every training step pays for long-context dense attention.",
+  "checked": "2026-11-30"
+ },
+ "2611.29843": {
+  "found": true,
+  "title": "The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models",
+  "authors": [
+   "Ziyang Cai",
+   "Xingyu Zhu",
+   "Sanjeev Arora"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "A transformer language model computes a deep hidden state for every token but uses it only to sample that token. Existing latent-feedback designs, which feed hidden states back across tokens, are mostly built in during pretraining and gain little when added to a pretrained model. We introduce the temporal residual, a second residual stream that every sublayer reads and writes and that is carried from each token to the next.",
+  "checked": "2026-11-30"
+ },
+ "2611.30581": {
+  "found": true,
+  "title": "A Pipeline-Parallel System for Depth-Recurrent Models",
+  "authors": [
+   "Yunjia Xi",
+   "Jiarui Qin",
+   "Di Yin",
+   "Xing Sun"
+  ],
+  "year": "2026",
+  "category": "cs.DC",
+  "summary": "Depth-recurrent (Looped) models raise effective depth by applying a shared stack of blocks several times. Scaling them usually requires pipeline parallelism, but commonly used interleaved 1F1B is drawn for an acyclic stage graph in which each micro-batch enters each stage once.",
+  "checked": "2026-11-30"
+ },
+ "2611.30844": {
+  "found": true,
+  "title": "DyLoMo-DiT: Dynamic Looped Mixture-of-Experts Diffusion Transformers",
+  "authors": [
+   "Lernie Li",
+   "Yuanliu Liu",
+   "Pengfei Xiong",
+   "Wei Zhang"
+  ],
+  "year": "2026",
+  "category": "cs.CV",
+  "summary": "Diffusion Transformers (DiTs) scale model capacity by increasing both parameter count and computation. Mixture-of-Experts (MoE) variants expand parameter capacity while keeping per-token computation roughly fixed, but still require substantial parameter storage.",
+  "checked": "2026-11-30"
+ },
+ "2611.31015": {
+  "found": true,
+  "title": "Can Latent Reasoning Drive LLM Outputs Without a Trace?",
+  "authors": [
+   "Tomer Ashuach",
+   "Zorik Gekhman",
+   "Avi Caciularu",
+   "Ori Ram",
+   "Jonathan Herzig"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "LLMs typically solve complex tasks with chain-of-thought (CoT) reasoning, which is also the main tool for monitoring them for misaligned behavior. However, standard transformers can also solve tasks with complete latent reasoning (CLR), carrying out the whole task internally and outputting only the final answer. Theory bounds the depth of CLR, the number of sequential steps it can carry out, and recent work measured it to be shallow.",
+  "checked": "2026-11-30"
+ },
+ "2611.31094": {
+  "found": true,
+  "title": "Unlocking the Power of Loops in Pretrained LLMs with Loop Residuals",
+  "authors": [
+   "Xuanlei Zhao",
+   "Hailun Xu",
+   "Kai Wang",
+   "Yang Luo",
+   "Yingxuan Ren",
+   "Zirui Zhu",
+   "Yuxuan Lou",
+   "Kun Xu",
+   "Yan Wang",
+   "Kanchan Sarkar",
+   "Yang You"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "Looped Transformers iterate a shared block of layers to increase computation without adding parameters, offering stronger performance and test-time scaling. However, this power has so far required training from scratch and yielded only modest gains for LLMs. Finetuning existing models into loops is far cheaper, yet also brings only marginal gains over SFT.",
+  "checked": "2026-11-30"
+ },
+ "2611.31154": {
+  "found": true,
+  "title": "Attention Latent Feedback",
+  "authors": [
+   "Xuyuan Xiong",
+   "Siyu Chen",
+   "Mengzhao Chen",
+   "Yue Su",
+   "Zhuoran Yang",
+   "Ping Luo",
+   "Xihui Liu"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "During autoregressive decoding, the deeper representations of the previous token have already been computed, yet shallow layers at the current token cannot read them directly because standard self-attention connects positions only at the same depth. We introduce Attention Latent Feedback (ALF), an architecture that allows every sublayer to attend to the outputs of the deeper layers at the previous position.",
+  "checked": "2026-11-30"
+ },
+ "2611.31481": {
+  "found": true,
+  "title": "SwiftLoop: Selective Refinement for Adaptive Implicit Reasoning in Looped Transformers",
+  "authors": [
+   "Tianyi Zhao",
+   "Ke Wan",
+   "Chen Chen"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Looped Transformers advance implicit chain-of-thought reasoning through recurrent latent refinement. However, existing looped reasoners typically employ fixed-depth recurrence, updating all latent positions at every iteration and incurring redundancy when further refinement is unnecessary.",
+  "checked": "2026-11-30"
+ },
+ "2611.31576": {
+  "found": true,
+  "title": "Lit Up but Not Needed: Scoped Lesions Show Where Multimodal Mixture-of-Experts Depend on Their Experts",
+  "authors": [
+   "Zhixuan Ge",
+   "Anqi Li",
+   "Kexin Geng",
+   "Wei Qiu"
+  ],
+  "year": "2026",
+  "category": "cs.CV",
+  "summary": "Cognitive neuroscience learned that an activation map is not a map of necessity. Regions that light up during a task are not always needed for it, and only lesions reveal which ones are. Mixture-of-experts (MoE) vision-language models come with an activation map for free, since the router records which experts respond to image and text tokens, and recent work reads modality-specialized experts off this map. We bring the lesion.",
+  "checked": "2026-11-30"
+ },
+ "2611.31582": {
+  "found": true,
+  "title": "LatentLens: Rethinking Latent Interface in Multi-Agent Systems",
+  "authors": [
+   "Ziqing Yang",
+   "Kewei Cheng",
+   "Mingjie Li",
+   "Yang Zhang"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Latent interfaces let agents in a multi-agent system communicate through continuous representations rather than decoded text. Prior work reports performance and efficiency gains, but neither separates latent communication from the agent harness nor examines its internal components, leaving its actual contribution unclear.",
+  "checked": "2026-11-30"
+ },
+ "2611.31977": {
+  "found": true,
+  "title": "Distill to Loop: Turning Pretrained Diffusion Transformers into Looped Models with Adjustable Depth",
+  "authors": [
+   "Chenru Wang",
+   "Shengwei An"
+  ],
+  "year": "2026",
+  "category": "cs.CV",
+  "summary": "Looped transformers reuse one block of shared weights along the depth of the network. Recent looped diffusion transformers are trained from scratch, which repeats the full pretraining cost although strong pretrained non-looped diffusion transformers exist. We propose Distill to Loop (Dooop), which distills a pretrained non-looped diffusion transformer into a looped student whose blocks are initialized from the teacher's.",
+  "checked": "2026-11-30"
+ },
+ "2611.32063": {
+  "found": true,
+  "title": "Integral DeltaNet: Improved Linear Attention with Adaptive Memory Integration",
+  "authors": [
+   "Junsoo Oh",
+   "Jihun Yun",
+   "Junhyuck Kim",
+   "Hanbaek Lyu"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Linear attention replaces softmax attention with a linear formulation, enabling linear-time computation with a fixed-size recurrent state instead of a growing key-value cache. These computational and memory advantages have attracted growing interest in linear attention for long-context language modeling. However, compressing past information into a fixed-size state causes memory collisions that hinder long-context understanding.",
+  "checked": "2026-11-30"
+ },
+ "2611.32067": {
+  "found": true,
+  "title": "LoopDVR: Looped Transformer for Efficient Dense Visual Recognition",
+  "authors": [
+   "Sirui Liang",
+   "Xuanlong Yu",
+   "Longfei Liu",
+   "Xiaodong Cun",
+   "Xi Shen"
+  ],
+  "year": "2026",
+  "category": "cs.CV",
+  "summary": "We propose LoopDVR, a framework for converting pretrained Transformer-based dense visual recognition models into parameter-efficient looped networks. Rather than reducing the network width or depth directly, LoopDVR reuses Transformer blocks across layers in both the ViT backbone and Transformer decoder, reducing the number of parameters while retaining the original computational structure.",
+  "checked": "2026-11-30"
+ },
+ "2611.32143": {
+  "found": true,
+  "title": "Calibrated Reading of Latent Reasoning and Communication",
+  "authors": [
+   "Zixi Wang",
+   "Gaohao Zhou",
+   "Yubo Huang",
+   "Xin Lai",
+   "Yushe Cao",
+   "Jingzehua Xu",
+   "Shuai Zhang"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Latent reasoning and key-value communication store intermediate information in continuous representations, limiting direct inspection of model behavior. Existing activation readers trade the low cost of task-specific probes against the flexibility of language-model decoders. We propose the Calibrated Latent Reader, CLR, a compact transformer that predicts reasoning outcomes and message content through task-conditioned interactions between states and candidate answers.",
+  "checked": "2026-11-30"
+ },
+ "2611.32969": {
+  "found": true,
+  "title": "Eliciting the Recall Capacity of Linear Attention",
+  "authors": [
+   "Johan Lindqvist",
+   "Antonio Orvieto"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Linear attention models exhibit a disproportionate deficit relative to softmax attention in associative recall (AR) in language modeling. We investigate this gap through natural language evaluations, synthetic recall tasks, and targeted training interventions. Using a synthetic setting, we quantify the role of state-size in how many items can be recalled from memory and find a similar empirical scaling across the tested linear-attention architectures.",
+  "checked": "2026-11-30"
+ },
+ "2611.33257": {
+  "found": true,
+  "title": "One Token, Many Lessons: Sliding-Window Attention within Gated Delta Networks",
+  "authors": [
+   "Yuchen Song",
+   "Yangbin Chen"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Linear attention compresses historical context into a fixed-size recurrent state, reducing the computational and memory costs of long-sequence modeling. From the perspective of test-time regression (TTR), the state matrix can be viewed as an online-learned regression model, where keys and values serve as inputs and targets respectively, and queries are used to read from the model.",
+  "checked": "2026-11-30"
+ },
+ "2611.33318": {
+  "found": true,
+  "title": "What Must LLM Agents Communicate? From Information Loss to Communication Failures",
+  "authors": [
+   "Yi-Yun Chu",
+   "Xiaobin Shen"
+  ],
+  "year": "2026",
+  "category": "cs.MA",
+  "summary": "When evidence is distributed across LLM agents, a team may collectively possess all the information needed for a decision yet fail to use it effectively. What must agents communicate for accurate joint predictions, and when does interaction help? We study three requirements for effective communication: sufficiency of the information conveyed, selection of relevant evidence, and utilization of received information.",
+  "checked": "2026-11-30"
+ },
+ "2611.33625": {
+  "found": true,
+  "title": "State Space Attention: Learning Context-Dependent Memory Retention",
+  "authors": [
+   "Ege Çakar",
+   "Cengiz Pehlevan"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Standard attention's key-value cache grows linearly with context length. Bounding it raises the question of what a sequence model should retain for long-context reasoning. We argue this choice should be learned, and introduce State Space Attention (SSA), which learns to keep a bounded set of past representations and reads them with standard attention. A learned scorer rescores every chunk against newly arriving context and the rest of memory.",
+  "checked": "2026-11-30"
+ },
+ "2611.33896": {
+  "found": true,
+  "title": "Looped Models are Fast Multi-Token Predictors",
+  "authors": [
+   "Ayhan Suleymanzade",
+   "Sean McLeish",
+   "Sehoon Kim",
+   "Jinwoo Kim",
+   "Antoine Bosselut"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Looped language models can adapt computation for predicting a token without a proportional rescaling in unique model parameters by adjusting the number of loops. This property has been used for self-speculative decoding, taking shallow loops as fast drafters and deep loops as verifiers, which is effective since drafting still uses full parameters.",
+  "checked": "2026-11-30"
+ },
+ "2611.34051": {
+  "found": true,
+  "title": "Stable Gated DeltaNet-2: Understanding and Mitigating Recurrent State Instability",
+  "authors": [
+   "Xichong Zhang",
+   "Xixuan Hao",
+   "Zhichen Liu",
+   "Le Zhou",
+   "Zeyu Zhang",
+   "Boyu Chen",
+   "Mingfei Lu",
+   "Zehao Lin",
+   "Bo Tang",
+   "Yonggang Zhang",
+   "Linyun Liu",
+   "Feiyu Xiong",
+   "Jianlin Su",
+   "Zhiyu Li"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "Linear attention offers an efficient solution for long-sequence modeling via linear complexity and fixed-size recurrent states. Gated DeltaNet-2 (GDN-2) introduces independent channel-wise control over erasure and writing, enhancing state-update expressiveness and in-context retrieval, yet it suffers from training failures during long-context training.",
+  "checked": "2026-11-30"
+ },
+ "2611.34276": {
+  "found": true,
+  "title": "Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation",
+  "authors": [
+   "Shipeng Bai",
+   "Jiayu Qin",
+   "Hong Liu",
+   "Xili Wang",
+   "Jianchao Tan",
+   "Jiacheng Li",
+   "He Zhang",
+   "Yifan Lu",
+   "Jiaqi Zhang",
+   "Kefeng Zhang",
+   "Yuchen Xie",
+   "Xunliang Cai"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Looped Transformers decouple computational depth from parameter count, and prior studies have demonstrated promising performance gains with increased computation. However, systematic design principles for configuring these models under strict iso-parameter and iso-FLOP constraints remain scarce. We contribute to this direction by improving information flow in looped models and systematically studying loop parameter configurations.",
+  "checked": "2026-11-30"
+ },
+ "2611.34278": {
+  "found": true,
+  "title": "Latent-in-the-Middle: On the Security of Cross-Model Latent Communication in Multi-Agent Systems",
+  "authors": [
+   "Manit Baser",
+   "Vyoman Jain",
+   "Rachel Yeo Hui Min",
+   "Xianglin Yang",
+   "Meenatchi Sundaram Muthu Selva Annamalai",
+   "Dinil Mon Divakaran"
+  ],
+  "year": "2026",
+  "category": "cs.CR",
+  "summary": "As large language models increasingly collaborate in heterogeneous multi-agent systems, latent communication has emerged as an efficient alternative to exchanging natural-language messages. By sharing internal representations, agents can avoid repeatedly processing the same context, reducing communication overhead and prefill computation.",
+  "checked": "2026-11-30"
+ },
+ "2611.34821": {
+  "found": true,
+  "title": "LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?",
+  "authors": [
+   "Zichen Tian",
+   "Yudong Lu",
+   "Xuansheng Wu",
+   "Na Zou",
+   "Xia Hu",
+   "Guanchu Wang",
+   "Qianru Sun"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Looped Mixture-of-Experts (MoE) architectures revisit layer parameters across depths. This design increases effective depth without adding parameters. Recent looped MoE studies report substantial gains over the standard MoE at matched budgets (parameters, FLOPs and KV cache). However, the reported gains still confound parameter revisit with other design choices, e.g., network shape and residual scale.",
+  "checked": "2026-11-30"
+ },
+ "2611.34923": {
+  "found": true,
+  "title": "Mixture-of-Loops Transformer",
+  "authors": [
+   "Lianghui Zhu",
+   "Shijie Wang",
+   "Xinggang Wang",
+   "Jinze Bai",
+   "Bo Wang",
+   "Xiang Bai"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Looped Transformers boost expressivity by reusing shared layers across loops, yet at the cost of efficiency. Pushing their expressivity-efficiency frontier requires rethinking the core mechanism connecting adjacent loops: What should be passed as a Transformer loops? We introduce Mixture-of-Loops Transformer (MoLT), whose Mixture-of-Loops Attention (MoLA) uses keys and values (KV) as memory for selective reuse across depths and loops.",
+  "checked": "2026-11-30"
+ },
+ "2611.35712": {
+  "found": true,
+  "title": "Looped Transformers: When Does Recurrence Pay Off?",
+  "authors": [
+   "Minh Le",
+   "Truong Giang Doan",
+   "Bao-Ngoc Dao",
+   "Minh Chu Xuan",
+   "Binh Anh Nguyen",
+   "Pham Chau Long",
+   "Huy Huu Nguyen",
+   "Quyen Tran",
+   "Quan Dao",
+   "Yong Liu",
+   "Dimitris N. Metaxas",
+   "Jieyang Chen",
+   "Yingyan Celine Lin",
+   "Linh Ngo Van"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "Looped Transformers repeatedly apply shared layers or blocks to evolving hidden representations, enabling deeper computation without a proportional increase in model size and, in some architectures, flexible inference depths. Despite growing interest in looped Transformers, understanding when recurrent computation improves model quality or computational efficiency remains challenging due to the diversity of design choices and evaluation settings.",
+  "checked": "2026-11-30"
+ },
+ "2611.35913": {
+  "found": true,
+  "title": "Video MLLMs Are Implicitly Early In-Fusion: Architectural Lessons for Native Video Training",
+  "authors": [
+   "Keye-Video Team",
+   "Luoyuan Zhang",
+   "Xuanyu Zheng",
+   "Yancheng Long",
+   "Haoyang Xu",
+   "Bin Wen",
+   "Tingting Gao"
+  ],
+  "year": "2026",
+  "category": "cs.CV",
+  "summary": "Most video multimodal large language models (MLLMs) process vision with a standalone encoder, or duplicate modality-specific parameters in every layer. Recent work on static images shows that placing dedicated visual capacity only in the early decoder layers, a design called early in-fusion, is sufficient. Video additionally requires binding information across frames, and whether early in-fusion extends to video remains open.",
+  "checked": "2026-11-30"
+ },
+ "2611.36210": {
+  "found": true,
+  "title": "Fast Weights Recurrent Transformer",
+  "authors": [
+   "Ivan Anokhin",
+   "Daria Yasafova",
+   "Tianyu Zhao",
+   "Irina Rish",
+   "Sebastian Risi"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "The key--value (KV) cache of softmax attention can be viewed as a nonlinear fast-weight network, yet standard sliding-window caching updates it through first-in-first-out (FIFO) replacement. By dropping the requirement for sequence-parallel training, we build on recurrent Transformers and replace FIFO updates with sparse, content-dependent gated refinement of a fixed-size KV memory.",
+  "checked": "2026-11-30"
+ },
+ "2611.36424": {
+  "found": true,
+  "title": "cuDNN Linear Attention: Optimized Mamba-2, GDN, GDP, KDA, and GDN-2 Kernels for NVIDIA GPUs",
+  "authors": [
+   "Joshua Park",
+   "Jingze Cui",
+   "Sherry Jiang",
+   "Mengyu Guo",
+   "Anerudhan Gopal",
+   "Vedaanta Agarwalla",
+   "Timmy Liu",
+   "Yu-Jung Chen",
+   "Yang Xu"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "Linear attention replaces the softmax attention of Transformers with a fixed-size recurrent state, so that the runtime of prefill grows linearly rather than quadratically with the sequence length and the runtime of every decode step is constant in it. Many recent models have adopted a hybrid architecture where some layers swap dense attention for linear attention variants.",
+  "checked": "2026-11-30"
+ },
+ "2611.37142": {
+  "found": true,
+  "title": "Towards One-Loop Inference for Looped Language Models",
+  "authors": [
+   "Yifei Zhao",
+   "Ying Tang"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Looped language models refine predictions through repeated hidden-state updates, but serial loops make inference costly. Can the effect of many loops be recovered with far fewer? We propose a paradigm in which a lightweight predictor uses the first native loop's output to estimate the final state for direct readout or the penultimate state for a final native loop to improve agreement with full-loop outputs.",
+  "checked": "2026-11-30"
+ },
+ "2611.37216": {
+  "found": true,
+  "title": "Redundancy Is Not Independence: Measuring and Delaying Opinion Homogenization in Multi-Agent LLM Systems",
+  "authors": [
+   "Aya Fadel",
+   "Walid Fahs",
+   "Rodayna Hmede",
+   "Rida Khatoun",
+   "Omran Berjawi"
+  ],
+  "year": "2026",
+  "category": "cs.LG",
+  "summary": "Safety proposals such as debate, LLM juries and agent ensembles use several large language model (LLM) agents as independent checks, and LLM agent societies stand in for diverse publics. Both uses assume that agents keep distinct views as they interact. We ask how much diversity a group loses beyond what the same agents lose alone, whether network structure matters, and whether prompt-level strategies can slow the loss.",
+  "checked": "2026-11-30"
+ },
+ "2611.37814": {
+  "found": true,
+  "title": "Rectifying Latent Dynamics inside Looped Transformers",
+  "authors": [
+   "Jizhihui Liu",
+   "Mingyue Guo",
+   "Jinpeng Wang",
+   "Lu Wang",
+   "Yaowei Wang"
+  ],
+  "year": "2026",
+  "category": "cs.CL",
+  "summary": "Looped transformers iteratively refine token representations in the hidden space, providing a promising way for latent reasoning. However, the test-time scaling of looped transformers is limited by the overthinking issue: the performance first peaks and then drops with the growth of loop iterations.",
+  "checked": "2026-11-30"
+ },
+ "2611.37952": {
+  "found": true,
+  "title": "Native Position Reindexing for Sparse Attention",
+  "authors": [
+   "Lei Zhu",
+   "Zexuan Qiu",
+   "Zhiwei Li",
+   "Zhongwei Wan",
+   "Tong Che",
+   "Huayang Li",
+   "Tian Liang",
+   "Hao Gu",
+   "Zhijiang Guo",
+   "Irwin King",
+   "Leo Liang"
+  ],
+  "year": "2026",
+  "category": "cs.AI",
+  "summary": "Sparse attention typically inherits positional encodings designed for dense attention, despite changing each query's context. Although sparse attention bounds the number of attended keys, these encodings retain large original-sequence distances poorly covered or unseen during training. We argue that positional distances should instead be co-designed with sparse attention, letting long-range interactions share positional representations with short-range ones.",
+  "checked": "2026-11-30"
  }
 }
