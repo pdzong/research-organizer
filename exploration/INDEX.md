@@ -137,3 +137,8 @@ The `/radar` skill checks new papers against this list.
   bigger state; multi-agent systems trail matched baselines by about 4
   points; zero-temperature attention keeps retrieval exact as item counts
   grow.
+- [2026-W48](radar/2026-W48.md): a wave of looped-transformer papers; looped
+  MoE wins at matched budgets, but the best-controlled study traces the gain
+  to shape, residual scale and optimizer, not weight reuse. Linear attention
+  and DeltaNet hold about `S/32` random-key pairs; zero-vector messages match
+  real ones in training-free latent multi-agent exchange.
