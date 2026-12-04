@@ -99,10 +99,15 @@ an Undermind deep search, and batch Emergent Mind calls.
   `2026-W47.md`).
 - `viewer/`: the reading view. `py viewer/build.py` parses the cards, INDEX
   and radar into `viewer/site/` (generated, not committed). Publish
-  `viewer/site/index.html` with `vault-data.js` as a supporting file to the
+  `viewer/site/index.html` with `vault-data.js` and every file in
+  `viewer/site/diagrams/` (same relative paths) as supporting files to the
   existing artifact https://claude.ai/artifact/FZD3Hv15sBybVtn3V3d14D
   (pass it as `url`). The cards stay the source of truth: never edit the
-  generated files.
+  generated files. To read locally, open `viewer/site/vault.html`.
+- `diagrams/`: Archify diagrams that cards embed with a ```` ```diagram ````
+  block. Each has a JSON source plus generated HTML and light/dark SVG;
+  `diagrams/README.md` has the commands. The Archify skill lives in
+  `.claude/skills/archify` (pinned v3.3.4, not committed).
 - `curation-policy.md`: how cards are kept short and on topic: core ideas,
   verdicts, budgets and approval tiers. `curation/measure.py` checks the
   budgets; `curation/YYYY-MM-DD-<scope>.md` are curation reports. Curation
@@ -123,6 +128,28 @@ The skills in `.claude/skills/` implement these:
 - `/connect <card A> <card B>`: look for real links between two concepts.
 - `/curate <card|all>`: propose a clean-up against the card's core ideas and
   the strength of its evidence; apply only what the user approves.
+
+## Diagrams
+
+The reader likes diagrams; offer one whenever a card gains or rewrites an L2
+mechanism, a lineage, a protocol or a stack. Good fits:
+
+- L2 mechanism or model stack: `architecture` (or `dataflow` for a pipeline).
+- Lineage (which older idea became which): `dataflow`, one stage per era.
+  Not `timeline`: its axis is a clock, not years.
+- Message passing between agents or modules: `sequence`.
+- Trade-off frontiers and scaling curves are charts, not diagrams: use a
+  `frontier` block instead.
+
+Rules:
+
+- A diagram restates the card; it never adds claims. Every node and arrow
+  must match text the card already has, with the same sources and evidence
+  labels. If an arrow is not named in the card, leave it out.
+- Rename Archify's software node types for the reader with
+  `meta.legend.entries`, and keep labels short (nodes are about 112px wide).
+- Run `finalize`, export both SVGs, look at a screenshot before publishing,
+  then rebuild the viewer. Log the diagram in the card's Log.
 
 ## Git
 
