@@ -206,6 +206,18 @@ a.paper-link:hover { color: var(--accent); text-decoration-color: currentColor; 
 
 .callout { border-left: 3px solid var(--ev-proven); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; padding: 12px 16px; margin: 0 0 1em; }
 .embed-card { display: grid; gap: 4px; border-radius: var(--radius); padding: 14px 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); margin: 0 0 1em; text-decoration: none; font-family: var(--font-ui); }
+.diagram { margin: 0 0 1em; background: var(--surface); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); padding: 10px; font-family: var(--font-ui); }
+.diagram > a { display: block; }
+.diagram img { display: block; width: 100%; height: auto; max-height: 82vh; object-fit: contain; border-radius: calc(var(--radius) - 2px); }
+.diagram .d-dark { display: none; }
+:root[data-theme="dark"] .diagram .d-light { display: none; }
+:root[data-theme="dark"] .diagram .d-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .diagram .d-light { display: none; }
+  :root:not([data-theme="light"]) .diagram .d-dark { display: block; }
+}
+.diagram figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 8px 4px 0; font-size: 13.5px; color: var(--ink-2); }
+.diagram figcaption a { color: var(--accent); white-space: nowrap; }
 .embed-card b { color: var(--accent); } .embed-card span { color: var(--ink-2); font-size: 14px; }
 
 /* ---------- card page ---------- */
@@ -443,7 +455,7 @@ const KIND_DEPTH = { l1: 1, extra: 2, l2: 2, l3: 3, l4: 4 };
 const EV = [["proven", "proven"], ["cond", "proven, if"], ["emp", "empirical"], ["int", "interpretation"], ["spec", "speculation"]];
 const evVar = k => `var(--ev-${k === "cond" ? "proven" : k})`;
 const SLOTS = [
-  ["mermaid", "Mechanism diagram", "No diagram yet. Add a mermaid block to the card."],
+  ["diagram mermaid", "Diagram", "No diagram yet. Add a diagram block to the card."],
   ["frontier", "Trade-off frontier", "No frontier chart yet. Add a frontier block."],
   ["embed", "Interactive explorer", "No explorer linked yet. Add an embed block."],
 ];
@@ -515,6 +527,7 @@ function enhance(root) {
     try {
       if (kind === "frontier") el = frontierChart(JSON.parse(src));
       else if (kind === "embed") { const s = JSON.parse(src); el = document.createElement("a"); el.className = "embed-card"; el.href = s.url; el.target = "_blank"; el.rel = "noopener"; el.innerHTML = `<b>${esc(s.title || "Open the interactive explorer")} ↗</b>${s.description ? `<span>${esc(s.description)}</span>` : ""}`; }
+      else if (kind === "diagram") el = diagramFigure(JSON.parse(src));
       else if (kind === "boundary") { el = document.createElement("div"); el.className = "callout"; el.innerHTML = `<div class="eyebrow">Boundary</div>` + mdHtml(src); }
       else if (kind === "mermaid") { el = document.createElement("pre"); el.className = "mermaid"; el.textContent = src; }
     } catch (err) {
@@ -525,6 +538,19 @@ function enhance(root) {
   });
   wireTips(root);
   return root;
+}
+// ```diagram {"name": "...", "title": "...", "caption": "..."}: a rendered
+// diagram from diagrams/, as light and dark stills linking to the interactive page.
+function diagramFigure(s) {
+  if (!/^[a-z0-9-]+$/.test(s.name || "")) throw new Error("diagram block needs a lowercase name");
+  const base = `diagrams/${s.name}`, title = s.title || s.name;
+  const f = document.createElement("figure"); f.className = "diagram";
+  f.innerHTML = `<a href="${base}.html" target="_blank" rel="noopener" aria-label="${esc(title)}: open the interactive diagram">` +
+    `<img class="d-light" src="${base}.light.svg" alt="${esc(title)}" loading="lazy">` +
+    `<img class="d-dark" src="${base}.dark.svg" alt="${esc(title)}" loading="lazy"></a>` +
+    `<figcaption><span>${s.caption ? mdInline(s.caption) : esc(title)}</span>` +
+    `<a href="${base}.html" target="_blank" rel="noopener">Open interactive ↗</a></figcaption>`;
+  return f;
 }
 function prose(md, cls = "prose") { const d = document.createElement("div"); d.className = cls; d.innerHTML = mdHtml(md); return enhance(d); }
 
@@ -839,7 +865,7 @@ function viewCard(slug) {
   // Figure slots, placed after the glance list
   const figs = document.createElement("div"); figs.className = "figs"; figs.style.marginTop = "18px";
   SLOTS.forEach(([kind, name, empty]) => {
-    const target = body.querySelector(`[data-viz="${kind}"]`), el = document.createElement(target ? "button" : "div");
+    const target = body.querySelector(kind.split(" ").map(k => `[data-viz="${k}"]`).join(", ")), el = document.createElement(target ? "button" : "div");
     el.className = "fig" + (target ? " filled" : "");
     el.innerHTML = `<b>${name}</b><span>${target ? "Show it in the card" : empty}</span>`;
     if (target) { el.type = "button"; el.addEventListener("click", () => { const d = target.closest("[data-depth]"); if (d && +d.dataset.depth > depth) applyDepth(+d.dataset.depth); target.scrollIntoView({ behavior: "smooth", block: "center" }); }); }

@@ -1,7 +1,7 @@
 # What do looped (recurrent-depth) transformers buy?
 
 Status: draft
-Last updated: 2026-11-30
+Last updated: 2026-12-04
 Related: [latent reasoning](latent-reasoning.md) ·
 [latent reasoning at scale](latent-reasoning-scaling.md) ·
 [associative memory](associative-memory.md) ·
@@ -347,6 +347,12 @@ parts:
    the state cannot drift away from the question.
 3. **Coda:** a few ordinary layers map the final state to output tokens.
 
+```diagram
+{"name": "looped-transformers-mechanism",
+ "title": "Looped transformer: prelude, recurrent block, coda",
+ "caption": "The same block runs R times; the input e is re-injected every loop. Click a box in the interactive view for details."}
+```
+
 ### Training
 
 - **Variable loop counts.** Huginn samples `R` at random for each training
@@ -552,3 +558,4 @@ Planned outline (fill with `/deepen looped-transformers L3`):
   - Sources: full texts read through alphaXiv by a helper agent for the
     radar; titles, authors and dates checked in Semantic Scholar except
     2611.37814 and 2611.35712 (alphaXiv only).
+- 2026-12-04: Added a mechanism diagram to L2 (Archify, `diagrams/looped-transformers-mechanism.json`). It draws only what The basic shape and Choosing the depth already say.

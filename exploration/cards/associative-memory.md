@@ -1,7 +1,7 @@
 # What limits how much an associative memory can store and retrieve?
 
 Status: draft
-Last updated: 2026-11-30
+Last updated: 2026-12-04
 Related: [attention efficiency](attention-efficiency.md) ·
 [test-time training](test-time-training.md) ·
 [state space models](state-space-models.md) ·
@@ -192,6 +192,12 @@ Where the analogy breaks:
     short and elementary; the paper notes that it is not machine-checked.
 
 ### 4. Lineage
+
+```diagram
+{"name": "associative-memory-lineage",
+ "title": "Associative memory: where the ideas come from",
+ "caption": "Arrows are lineage links named in this section; dashed means a later framework recovers the idea as a special case."}
+```
 
 - **Statistical physics.**
   - Hopfield (1982) mapped memory to energy minima of an Ising-like spin
@@ -549,3 +555,4 @@ Details already moved here from the reading layer (curation, 2026-11-24):
     correlated-key part into the next question.
   - Numbers come from a helper agent's full-text alphaXiv read; metadata
     checked with Semantic Scholar.
+- 2026-12-04: Added a lineage diagram to Lineage (Archify, `diagrams/associative-memory-lineage.json`). Arrows are links this section names; Hebb (1949), Widrow-Hoff (1960) and Kalman (1960) years are standard dates, not from a cited source.

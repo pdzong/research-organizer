@@ -40,7 +40,13 @@ QUESTION_H3 = re.compile(r"^###\s+(\d)\.\s+(.+?)\s*$")
 OQ_ITEM = re.compile(r"^- \[( |x|X)\]\s?(.*)$")
 LOG_ITEM = re.compile(r"^- (\d{4}-\d{2}-\d{2}):\s?(.*)$")
 CORE_ITEM = re.compile(r"^\d+\.\s+(.+(?:\n {3,}.+)*)", re.M)
-VIZ_FENCE = re.compile(r"^\s*```(mermaid|frontier|boundary|embed)\b", re.M)
+VIZ_FENCE = re.compile(r"^\s*```(mermaid|frontier|boundary|embed|diagram)\b", re.M)
+# ```diagram blocks name a rendered diagram in diagrams/ (see diagrams/README.md).
+DIAGRAM_BLOCK = re.compile(r"^\s*```diagram\s*\n(.*?)\n\s*```", re.M | re.S)
+DIAGRAM_NAME = re.compile(r"^[a-z0-9-]+$")
+# Exported Archify SVGs carry looping CSS animations; a reading page wants stills.
+STILL_STYLE = ("<style>*,*::before,*::after{animation:none!important;"
+               "transition:none!important}</style>")
 
 H2_KIND = [
     (re.compile(r"^L0\b"), "l0"),
@@ -300,6 +306,35 @@ def git_meta() -> dict:
             "commitDate": run("log", "-1", "--format=%cs")}
 
 
+def copy_diagrams() -> int:
+    """Copy diagrams referenced by ```diagram blocks into site/diagrams/."""
+    names = set()
+    for path in [*(VAULT / "cards").glob("*.md"), *(VAULT / "radar").glob("*.md")]:
+        for block in DIAGRAM_BLOCK.findall(path.read_text(encoding="utf-8")):
+            try:
+                name = json.loads(block).get("name", "")
+            except json.JSONDecodeError:
+                print(f"warning: {path.name}: diagram block is not valid JSON")
+                continue
+            if DIAGRAM_NAME.match(name):
+                names.add(name)
+            else:
+                print(f"warning: {path.name}: bad diagram name {name!r}")
+    out = SITE / "diagrams"
+    out.mkdir(parents=True, exist_ok=True)
+    for name in sorted(names):
+        for suffix in (".light.svg", ".dark.svg", ".html"):
+            src = VAULT / "diagrams" / f"{name}{suffix}"
+            if not src.exists():
+                print(f"warning: missing diagrams/{src.name}")
+                continue
+            data = src.read_text(encoding="utf-8")
+            if suffix.endswith(".svg"):
+                data = re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + STILL_STYLE, data, count=1)
+            (out / src.name).write_text(data, encoding="utf-8")
+    return len(names)
+
+
 def main() -> None:
     one_lines, radar_notes = parse_index()
     cards = [parse_card(p) for p in sorted((VAULT / "cards").glob("*.md"))]
@@ -346,10 +381,11 @@ def main() -> None:
              "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
              "</head>\n<body>\n" + page + "\n</body>\n</html>\n")
     (SITE / "vault.html").write_text(local, encoding="utf-8")
+    n_diagrams = copy_diagrams()
 
     n_open = sum(1 for c in cards for q in c["open"] if not q["done"])
-    print(f"Built {len(cards)} cards, {n_open} open questions, {len(radars)} radar reports "
-          f"-> {SITE.relative_to(VAULT)}")
+    print(f"Built {len(cards)} cards, {n_open} open questions, {len(radars)} radar reports, "
+          f"{n_diagrams} diagrams -> {SITE.relative_to(VAULT)}")
 
 
 if __name__ == "__main__":

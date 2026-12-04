@@ -43,8 +43,12 @@ WEAK = {
 LABEL = re.compile(r"\[(proven|empirical|interpretation|speculation)[^\]]*\]")
 
 
+DIAGRAM_BLOCK = re.compile(r"^\s*```diagram\b.*?^\s*```", re.M | re.S)
+
+
 def words(md: str) -> int:
-    return len(re.findall(r"\w+", md))
+    # A ```diagram block is a figure reference, not reading text.
+    return len(re.findall(r"\w+", DIAGRAM_BLOCK.sub("", md)))
 
 
 def bullets(md: str) -> list[str]:
