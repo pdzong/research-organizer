@@ -1,10 +1,11 @@
 # How far can attention be cut without losing quality?
 
 Status: draft
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 Related: [associative memory](associative-memory.md) ·
 [state space models](state-space-models.md) ·
-[test-time training](test-time-training.md)
+[test-time training](test-time-training.md) ·
+[subexponential SAT](exponential-time-hypothesis.md)
 
 ## L0 Headline
 
@@ -66,14 +67,19 @@ frontier, or only pick a different point on it?
 
 ### 3. Boundary
 
-- `[proven, if SETH]` Exact self-attention needs quadratic time unless the
-  Strong Exponential Time Hypothesis is false; the argument extends to some
-  approximate versions (Keles et al. 2022).
-- `[proven, if SETH]` Fast approximation is possible only when attention is
+- `[proven, if OVH]` Exact self-attention needs quadratic time. The argument
+  extends to some approximate versions (Keles et al. 2022). The paper states
+  this under SETH but reduces from Orthogonal Vectors. That matters: SETH
+  itself is now claimed false by two unrefereed preprints, while OVH is not
+  touched. See [subexponential SAT](exponential-time-hypothesis.md).
+- `[proven, if SETH; see note]` Fast approximation is possible only when attention is
   "soft": with query and key entries bounded by `o(√log n)` there is an almost
   linear-time approximation; at `Θ(√log n)` no truly subquadratic algorithm
   exists (Alman & Song 2023). Intuition: sharp, confident lookups are exactly
-  the expensive part.
+  the expensive part. Note: the reduction goes through Rubinstein's
+  approximate nearest neighbour hardness, not 3-SAT directly. Whether it
+  survives the claimed SETH refutation depends on that result's base
+  hypothesis, which is not yet checked here.
 - `[proven]` A model with a fixed-size state cannot copy strings longer than
   its state can hold, while a two-layer transformer can copy strings of length
   exponential in its size (Jelassi et al. 2024). Copying and lookup are where
@@ -276,8 +282,8 @@ means cited from memory and must be checked before being relied on.
 | 3 | Arora et al. 2023, "Zoology", arXiv:2312.04927 | Recall explains the quality gap | no |
 | 4 | Jelassi et al. 2024, "Repeat After Me", arXiv:2402.01032 | Proof of the fixed-state copying limit | no |
 | 5 | Arora et al. 2024, "Simple linear attention language models balance the recall-throughput tradeoff" (Based), arXiv:2402.18668 | The frontier, measured | no |
-| 6 | Keles et al. 2022, "On the Computational Complexity of Self-Attention", arXiv:2209.04881 | Quadratic lower bound under SETH | no |
-| 7 | Alman & Song 2023, "Fast Attention Requires Bounded Entries", arXiv:2302.13214 | Soft versus sharp attention threshold | no |
+| 6 | Keles et al. 2022, "On the Computational Complexity of Self-Attention", arXiv:2209.04881 | Quadratic lower bound, stated under SETH, reduced from OV | yes (full text, 2026-12-07) |
+| 7 | Alman & Song 2023, "Fast Attention Requires Bounded Entries", arXiv:2302.13214 | Soft versus sharp attention threshold (reduction via approximate nearest neighbour, Rubinstein 2018) | yes (full text, 2026-12-07) |
 | 8 | Ramsauer et al. 2020, "Hopfield Networks is All You Need", arXiv:2008.02217 | Attention as associative memory | no |
 | 9 | Katharopoulos et al. 2020, "Transformers are RNNs", arXiv:2006.16236 | Linear attention | no |
 | 10 | Schlag, Irie & Schmidhuber 2021, "Linear Transformers Are Secretly Fast Weight Programmers", arXiv:2102.11174 | Fast weights and the delta rule | no |
@@ -363,3 +369,8 @@ means cited from memory and must be checked before being relied on.
     new question on recall-oriented training in hybrids.
   - Numbers come from a helper agent's full-text alphaXiv read; metadata
     checked with Semantic Scholar.
+- 2026-12-07: Boundary: Keles et al. relabelled `[proven, if OVH]`, because
+  the reduction is from Orthogonal Vectors. Added a note on Alman & Song's
+  nearest-neighbour base. Both are now verified in full text. Linked the new
+  [subexponential SAT](exponential-time-hypothesis.md) card, because SETH is
+  claimed false by two unrefereed preprints.

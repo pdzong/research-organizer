@@ -132,6 +132,17 @@
         40,
         380
       ]
+    },
+    {
+      "id": "exponential-time-hypothesis",
+      "type": "backend",
+      "label": "Subexponential SAT",
+      "sublabel": "draft",
+      "explanation": "Can SAT be solved in subexponential time? Two unrefereed AI-written preprints claim #k-SAT in 2^{o(n)}, refuting ETH and SETH; purely asymptotic.",
+      "pos": [
+        40,
+        40
+      ]
     }
   ],
   "boundaries": [
@@ -161,6 +172,13 @@
       "wraps": [
         "vision-encoder",
         "mixture-of-experts"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Complexity limits",
+      "wraps": [
+        "exponential-time-hypothesis"
       ]
     }
   ],
@@ -262,6 +280,12 @@
       "to": "multi-agent-communication",
       "label": "basins (interpretation)",
       "variant": "dashed"
+    },
+    {
+      "id": "eth-ae",
+      "from": "exponential-time-hypothesis",
+      "to": "attention-efficiency",
+      "label": "SETH bounds rest on OV"
     }
   ],
   "cards": [

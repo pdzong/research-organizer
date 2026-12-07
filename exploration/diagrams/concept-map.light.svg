@@ -621,6 +621,17 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
   22.774% { opacity: var(--flow-peak, 0.3); }
   38.244%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
+@keyframes archify-relay-comet-16 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  2.063% { opacity: var(--flow-peak, 0.9); }
+  23.878% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  26.628%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-16 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  23.878% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  39.348%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
@@ -635,47 +646,53 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-2 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  0% { filter: var(--ambient-node-base-filter, none); }
+  2.063%, 7.219% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  20.626% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-3 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   7.219% { filter: var(--ambient-node-base-filter, none); }
   9.282%, 14.438% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   27.846% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-3 { 
+@keyframes archify-relay-node-4 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   13.198% { filter: var(--ambient-node-base-filter, none); }
   15.261%, 20.418% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   33.825% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-4 { 
+@keyframes archify-relay-node-5 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   21.117% { filter: var(--ambient-node-base-filter, none); }
   23.179%, 28.336% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   41.743% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-5 { 
+@keyframes archify-relay-node-6 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   7.367% { filter: var(--ambient-node-base-filter, none); }
   9.429%, 14.586% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   27.993% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-6 { 
+@keyframes archify-relay-node-7 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   16.305% { filter: var(--ambient-node-base-filter, none); }
   18.367%, 23.524% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   36.931% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-7 { 
+@keyframes archify-relay-node-8 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   22.714% { filter: var(--ambient-node-base-filter, none); }
   24.776%, 29.933% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   43.34% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-8 { 
+@keyframes archify-relay-node-9 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   29.405% { filter: var(--ambient-node-base-filter, none); }
   31.467%, 36.624% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   50.031% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-9 { 
+@keyframes archify-relay-node-10 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   45.979% { filter: var(--ambient-node-base-filter, none); }
   48.041%, 53.198% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
@@ -1119,6 +1136,8 @@ opened. The complete license is preserved in
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Modality capacity" x="10" y="190" width="238" height="270" rx="12" class="c-region" stroke-width="1"/>
 
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="3" data-composition-frame-label="Complexity limits" x="10" y="10" width="238" height="110" rx="12" class="c-region" stroke-width="1"/>
+
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
           <path data-graph-role="automatic-crossover-underlay" d="M 522 380 L 522 280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -1173,8 +1192,8 @@ opened. The complete license is preserved in
           <path data-edge-from="looped-transformers" data-edge-to="mixture-of-experts" data-edge-label="loop or add experts" data-edge-key="12" data-edge-id="lt-moe" data-composition-points="132.5,560;132.5,440" data-composition-crossover="halo" data-composition-independent="true" d="M 132.5 560 L 132.5 440" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:13">
-          <path data-graph-role="automatic-crossover-underlay" d="M 440 250 L 189 250" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="attention-efficiency" data-edge-to="vision-encoder" data-edge-label="~1,000 tokens per image" data-edge-key="13" data-edge-id="ae-ve" data-composition-points="440,250;189,250" data-composition-crossover="halo" data-composition-independent="true" d="M 440 250 L 189 250" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 440 257 L 189 257" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="attention-efficiency" data-edge-to="vision-encoder" data-edge-label="~1,000 tokens per image" data-edge-key="13" data-edge-id="ae-ve" data-composition-points="440,257;189,257" data-composition-crossover="halo" data-composition-independent="true" d="M 440 257 L 189 257" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:14">
           <path data-graph-role="automatic-crossover-underlay" d="M 218 410 L 440 410" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -1184,12 +1203,16 @@ opened. The complete license is preserved in
           <path data-graph-role="automatic-crossover-underlay" d="M 618 424 L 848 424 Q 856 424 856 432 L 856 560" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="associative-memory" data-edge-to="multi-agent-communication" data-edge-label="basins (interpretation)" data-edge-key="15" data-edge-id="am-mac" data-composition-points="618,424;856,424;856,560" data-composition-crossover="halo" data-composition-independent="true" d="M 618 424 L 848 424 Q 856 424 856 432 L 856 560" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
+        <g data-graph-role="automatic-crossover" style="--step:16">
+          <path data-graph-role="automatic-crossover-underlay" d="M 218 70 L 385 70 Q 393 70 393 78 L 393 235 Q 393 243 401 243 L 440 243" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="exponential-time-hypothesis" data-edge-to="attention-efficiency" data-edge-label="SETH bounds rest on OV" data-edge-key="16" data-edge-id="eth-ae" data-composition-points="218,70;393,70;393,243;440,243" data-composition-crossover="halo" data-composition-independent="true" d="M 218 70 L 385 70 Q 393 70 393 78 L 393 235 Q 393 243 401 243 L 440 243" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
 
         <!-- Components -->
         <g id="node-attention-efficiency" data-node-id="attention-efficiency" data-node-label="Attention efficiency" tabindex="0" role="button" aria-label="Focus Attention efficiency, draft, Memory and sequence mixing" aria-pressed="false" data-node-kind="backend" data-node-sublabel="draft" data-node-context="Memory and sequence mixing">
           <title>Attention efficiency · draft · Memory and sequence mixing</title>
           <rect x="440" y="220" width="192" height="60" rx="8" class="c-mask"/>
-          <rect x="440" y="220" width="192" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <rect x="440" y="220" width="192" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(446 226) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1200,7 +1223,7 @@ opened. The complete license is preserved in
         <g id="node-associative-memory" data-node-id="associative-memory" data-node-label="Associative memory" tabindex="0" role="button" aria-label="Focus Associative memory, draft, Memory and sequence mixing" aria-pressed="false" data-node-kind="backend" data-node-sublabel="draft" data-node-context="Memory and sequence mixing">
           <title>Associative memory · draft · Memory and sequence mixing</title>
           <rect x="440" y="380" width="178" height="60" rx="8" class="c-mask"/>
-          <rect x="440" y="380" width="178" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <rect x="440" y="380" width="178" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(446 386) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1223,7 +1246,7 @@ opened. The complete license is preserved in
         <g id="node-test-time-training" data-node-id="test-time-training" data-node-label="Test-time training" tabindex="0" role="button" aria-label="Focus Test-time training, stub, Memory and sequence mixing" aria-pressed="false" data-node-kind="external" data-node-sublabel="stub" data-node-context="Memory and sequence mixing">
           <title>Test-time training · stub · Memory and sequence mixing</title>
           <rect x="840" y="220" width="178" height="60" rx="8" class="c-mask"/>
-          <rect x="840" y="220" width="178" height="60" rx="8" class="c-external" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
+          <rect x="840" y="220" width="178" height="60" rx="8" class="c-external" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(846 226) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
@@ -1235,7 +1258,7 @@ opened. The complete license is preserved in
         <g id="node-latent-reasoning" data-node-id="latent-reasoning" data-node-label="Latent reasoning" tabindex="0" role="button" aria-label="Focus Latent reasoning, draft, Reasoning and depth" aria-pressed="false" data-node-kind="backend" data-node-sublabel="draft" data-node-context="Reasoning and depth">
           <title>Latent reasoning · draft · Reasoning and depth</title>
           <rect x="440" y="560" width="164" height="60" rx="8" class="c-mask"/>
-          <rect x="440" y="560" width="164" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <rect x="440" y="560" width="164" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(446 566) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1246,7 +1269,7 @@ opened. The complete license is preserved in
         <g id="node-latent-reasoning-scaling" data-node-id="latent-reasoning-scaling" data-node-label="Latent reasoning at scale" tabindex="0" role="button" aria-label="Focus Latent reasoning at scale, draft, Reasoning and depth" aria-pressed="false" data-node-kind="backend" data-node-sublabel="draft" data-node-context="Reasoning and depth">
           <title>Latent reasoning at scale · draft · Reasoning and depth</title>
           <rect x="440" y="720" width="228" height="60" rx="8" class="c-mask"/>
-          <rect x="440" y="720" width="228" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <rect x="440" y="720" width="228" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(446 726) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1268,7 +1291,7 @@ opened. The complete license is preserved in
         <g id="node-multi-agent-communication" data-node-id="multi-agent-communication" data-node-label="Multi-agent communication" tabindex="0" role="button" aria-label="Focus Multi-agent communication, draft, Reasoning and depth" aria-pressed="false" data-node-kind="backend" data-node-sublabel="draft" data-node-context="Reasoning and depth">
           <title>Multi-agent communication · draft · Reasoning and depth</title>
           <rect x="840" y="560" width="228" height="60" rx="8" class="c-mask"/>
-          <rect x="840" y="560" width="228" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
+          <rect x="840" y="560" width="228" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(846 566) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1279,7 +1302,7 @@ opened. The complete license is preserved in
         <g id="node-vision-encoder" data-node-id="vision-encoder" data-node-label="Vision encoder" tabindex="0" role="button" aria-label="Focus Vision encoder, draft, Modality capacity" aria-pressed="false" data-node-kind="backend" data-node-sublabel="draft" data-node-context="Modality capacity">
           <title>Vision encoder · draft · Modality capacity</title>
           <rect x="40" y="220" width="149" height="60" rx="8" class="c-mask"/>
-          <rect x="40" y="220" width="149" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <rect x="40" y="220" width="149" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 226) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -1290,13 +1313,24 @@ opened. The complete license is preserved in
         <g id="node-mixture-of-experts" data-node-id="mixture-of-experts" data-node-label="Mixture of experts" tabindex="0" role="button" aria-label="Focus Mixture of experts, stub, Modality capacity" aria-pressed="false" data-node-kind="external" data-node-sublabel="stub" data-node-context="Modality capacity">
           <title>Mixture of experts · stub · Modality capacity</title>
           <rect x="40" y="380" width="178" height="60" rx="8" class="c-mask"/>
-          <rect x="40" y="380" width="178" height="60" rx="8" class="c-external" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <rect x="40" y="380" width="178" height="60" rx="8" class="c-external" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(46 386) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
           <text data-node-label="" x="129" y="408" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Mixture of experts</text>
         <text x="129" y="424" class="t-muted" font-size="10.5" text-anchor="middle">stub</text>
+        </g>
+
+        <g id="node-exponential-time-hypothesis" data-node-id="exponential-time-hypothesis" data-node-label="Subexponential SAT" tabindex="0" role="button" aria-label="Focus Subexponential SAT, draft, Complexity limits" aria-pressed="false" data-node-kind="backend" data-node-sublabel="draft" data-node-context="Complexity limits">
+          <title>Subexponential SAT · draft · Complexity limits</title>
+          <rect x="40" y="40" width="178" height="60" rx="8" class="c-mask"/>
+          <rect x="40" y="40" width="178" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 46) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="129" y="68" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Subexponential SAT</text>
+        <text x="129" y="84" class="t-muted" font-size="10.5" text-anchor="middle">draft</text>
         </g>
 
         <!-- Connection labels -->
@@ -1353,8 +1387,8 @@ opened. The complete license is preserved in
           <text x="132.5" y="550" class="t-edge-default" font-size="10" font-weight="500" textLength="97.2" lengthAdjust="spacingAndGlyphs" text-anchor="middle">loop or add experts</text>
         </g>
         <g data-edge-from="attention-efficiency" data-edge-to="vision-encoder" data-edge-label="~1,000 tokens per image" data-edge-key="13" data-edge-id="ae-ve">
-          <rect x="254.3" y="230" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="314.5" y="240" class="t-edge-default" font-size="10" font-weight="500" textLength="116.39999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">~1,000 tokens per image</text>
+          <rect x="254.3" y="237" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="314.5" y="247" class="t-edge-default" font-size="10" font-weight="500" textLength="116.39999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">~1,000 tokens per image</text>
         </g>
         <g data-edge-from="mixture-of-experts" data-edge-to="associative-memory" data-edge-label="routing to memory slots" data-edge-key="14" data-edge-id="moe-am">
           <rect x="268.8" y="390" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
@@ -1363,6 +1397,10 @@ opened. The complete license is preserved in
         <g data-edge-from="associative-memory" data-edge-to="multi-agent-communication" data-edge-label="basins (interpretation)" data-edge-key="15" data-edge-id="am-mac">
           <rect x="795.8" y="472" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
           <text x="856" y="482" class="t-edge-dashed" font-size="10" font-weight="500" textLength="116.39999999999999" lengthAdjust="spacingAndGlyphs" text-anchor="middle">basins (interpretation)</text>
+        </g>
+        <g data-edge-from="exponential-time-hypothesis" data-edge-to="attention-efficiency" data-edge-label="SETH bounds rest on OV" data-edge-key="16" data-edge-id="eth-ae">
+          <rect x="335.2" y="136.5" width="115.6" height="14" rx="3" class="c-mask"/>
+          <text x="393" y="146.5" class="t-edge-default" font-size="10" font-weight="500" textLength="111.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">SETH bounds rest on OV</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -1379,6 +1417,11 @@ opened. The complete license is preserved in
         <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="Modality capacity">
           <rect data-graph-role="structural-frame-label-mask" x="14" y="200" width="101.8" height="16" rx="3" class="c-mask"/>
           <text data-boundary-label="" x="18" y="213" class="t-cloud" font-size="9" font-weight="600">Modality capacity</text>
+        </g>
+
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="3" data-composition-frame-kind="region" data-composition-frame-label="Complexity limits">
+          <rect data-graph-role="structural-frame-label-mask" x="14" y="20" width="101.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="18" y="33" class="t-cloud" font-size="9" font-weight="600">Complexity limits</text>
         </g>
 
         <!-- Legend -->

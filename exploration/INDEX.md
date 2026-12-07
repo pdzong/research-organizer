@@ -14,6 +14,7 @@
 | [Can a model reason in continuous vectors instead of words?](cards/latent-reasoning.md) | draft | Continuous thoughts can search in parallel in theory, but pretrained models collapse them to one path: pretraining reads inputs as single tokens, the feedback loop amplifies the leader, and answer-only training rewards shortcuts. Models built for it from scratch (BDH-CQ) do use their latent steps. |
 | [Can in-context latent reasoners like BDH-CQ scale to frontier models?](cards/latent-reasoning-scaling.md) | draft | Not shown: the 1B–600B claim has no data. Looping adds reasoning per parameter but no knowledge, and grafted latent chains trail written ones above 1B. |
 | [What do looped (recurrent-depth) transformers buy?](cards/looped-transformers.md) | draft | Depth without parameters, not without compute: at matched FLOPs plain loops trade memorization for reasoning. Looped MoE now wins at matched budgets, but the best-controlled study traces the gain to shape, residual scale and optimizer, not weight reuse. Running past trained depth collapses knowledge. |
+| [Can SAT be solved in subexponential time, and what breaks if it can?](cards/exponential-time-hypothesis.md) | draft | Two unrefereed AI-written preprints (OpenAI, Anthropic) claim #k-SAT in `2^{O(n log log n/√log n)}`, refuting ETH and SETH. Purely asymptotic: no gain below astronomically large `n`. OV-based lower bounds, including attention's, are untouched. |
 
 ## Open questions (collected from cards)
 
@@ -144,6 +145,18 @@ The `/radar` skill checks new papers against this list.
   on harder benchmarks at 7B+?
 - [looped-transformers] Does Meituan's looped-MoE gain survive a same-shape
   non-revisit control and the Muon optimizer at 50B+ total parameters?
+- [exponential-time-hypothesis] Does the Impagliazzo–Paturi–Williams group
+  confirm OpenAI's proof, and does a person confirm that Anthropic's Lean
+  definitions state ETH correctly?
+- [exponential-time-hypothesis] Can any algorithm cross over against brute
+  force below about `2^{100}` variables? (Grid rewrite-and-merge algorithms
+  cannot below about `2^{6000}`.)
+- [exponential-time-hypothesis] Does either technique give `2^{n^{1−ε}}`, or
+  is `√log n` a barrier?
+- [exponential-time-hypothesis] Does the method touch the Orthogonal Vectors
+  hypothesis, which would carry attention lower bounds with it?
+- [exponential-time-hypothesis] Do signed network sums speed up exact
+  tensor-network contraction at practical sizes?
 
 ## Radar reports
 
