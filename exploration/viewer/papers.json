@@ -2376,6 +2376,42 @@
   "summary": "We propose KronLSTM, a linear attention architecture based on the Kronecker Delta Rule, a novel update rule for associative matrix memories. KronLSTM extends the xLSTM family with a memory-revision mechanism that corrects targeted associations while modifying the memory only along a single direction in matrix space.",
   "checked": "2026-11-24"
  },
+ "2610.41622": {
+  "found": true,
+  "title": "Lowered crossover points of Anthropic's subexponential 3-SAT algorithm",
+  "authors": [
+   "Ruhollah Majdoddin"
+  ],
+  "year": "2026",
+  "category": "cs.CC",
+  "summary": "The October 2026 refutations of the Exponential Time Hypothesis count satisfying assignments in time $2^{o(n)}$, but an asymptotic bound does not say from which input size, the crossover point, they beat the best known algorithms. We make the #3-SAT recursion of Anthropic's algorithm explicit and lower its crossover points, computed from the main term of the proved bound, by proved changes.",
+  "checked": "2026-12-07"
+ },
+ "2611.00517": {
+  "found": true,
+  "title": "Limits and Constants of OpenAI's Claimed ETH Refutation",
+  "authors": [
+   "Fabio Dias",
+   "Yvens Lima"
+  ],
+  "year": "2026",
+  "category": "cs.CC",
+  "summary": "A recent OpenAI preprint claims a deterministic algorithm that counts the satisfying assignments of a $k$-CNF formula in time $2^{O_k(n\\log\\log n/\\sqrt{\\log n})}$, and $2^{O(n/\\sqrt{\\log n})}$ at bounded clause density, which would refute the Exponential Time Hypothesis. The headline bound is proved by tensor contraction; the body develops an interpolation algorithm with the weaker exponent $n(\\log\\log n)^2/\\sqrt{\\log n}$. This note does four things.",
+  "checked": "2026-12-07"
+ },
+ "2611.00994": {
+  "found": true,
+  "title": "Subexponential-Time Exact-One Hitting Set",
+  "authors": [
+   "Shiteng Chen",
+   "Tao Jiang",
+   "Yijie Zhu"
+  ],
+  "year": "2026",
+  "category": "cs.DS",
+  "summary": "Exact-One Hitting Set is one of Karp's original 21 NP-complete problems: given an explicitly listed family of subsets of an $r$-element ground set, decide whether a subset meets every input set in exactly one element.",
+  "checked": "2026-12-07"
+ },
  "2611.07226": {
   "found": true,
   "title": "Loopback Transformer: Towards a Unified View of Residual Looped Transformers",
@@ -2406,6 +2442,18 @@
   "category": "cs.LG",
   "summary": "Looping is a powerful inductive bias for reasoning. By repeatedly iterating a recurrent block, looped models can scale their effective depth and enable multi-step reasoning in latent space. However, existing looped models are not inherently guided by an explicit measure of progress, making it difficult to determine when to stop looping and how to improve upon the current state.",
   "checked": "2026-11-24"
+ },
+ "2611.11832": {
+  "found": true,
+  "title": "Simulating Nondeterministic Turing Machines in Subexponential Deterministic Time",
+  "authors": [
+   "Carmen Strassle",
+   "Bernardo Subercaseaux"
+  ],
+  "year": "2026",
+  "category": "cs.CC",
+  "summary": "We show that every multitape nondeterministic Turing machine can be simulated deterministically in subexponential time. Specifically, we show that the recent algorithms for $3$-$\\mathsf{SAT}$ presented by OpenAI and Anthropic imply $\\mathsf{NTIME}[t]\\subseteq\\mathsf{DTIME}[2^{O(t \\log \\log t/\\sqrt{\\log t})}]$, and that a stronger consequence of their proof yields \\[\\mathsf{NTIME}[t] \\subseteq\\mathsf{DTIME}[2^{O(t /\\sqrt{\\log t})}].",
+  "checked": "2026-12-07"
  },
  "2611.11937": {
   "found": true,
@@ -3606,5 +3654,47 @@
   "category": "cs.AI",
   "summary": "Sparse attention typically inherits positional encodings designed for dense attention, despite changing each query's context. Although sparse attention bounds the number of attended keys, these encodings retain large original-sequence distances poorly covered or unseen during training. We argue that positional distances should instead be co-designed with sparse attention, letting long-range interactions share positional representations with short-range ones.",
   "checked": "2026-11-30"
+ },
+ "2611.41566": {
+  "found": true,
+  "title": "Implications of Sub-Exponential Counting for Quantum Advantage",
+  "authors": [
+   "Konstantinos Meichanetzidis",
+   "Tuomas Laakkonen",
+   "Richie Yeung",
+   "Marcello Benedetti",
+   "Harry Buhrman"
+  ],
+  "year": "2026",
+  "category": "quant-ph",
+  "summary": "Recent preprints from OpenAI and Anthropic claim to give sub-exponential time algorithms for exact model counting. We explain how these bounds transfer to classical simulation of quantum circuits: for fixed gate sets, including Clifford+T, the resulting runtime is sub-exponential in the qubit count n when the gate count satisfies o(n * sqrt(log(n))).",
+  "checked": "2026-12-07"
+ },
+ "2612.05587": {
+  "found": true,
+  "title": "Refuting the Set Cover Conjecture via Decision Sparsification",
+  "authors": [
+   "Lin Chen",
+   "Yuchen Mao",
+   "Guochuan Zhang"
+  ],
+  "year": "2026",
+  "category": "cs.DS",
+  "summary": "In \\textup{\\textsc{Set Cover}} we are given a universe of $n$ elements, a family of $m$ sets, and a budget $t$, and we must decide whether at most $t$ sets cover the universe. We study instances in which every set has at most $k$ elements. Our main tool is a \\emph{decision sparsifier}. Fix one minimum cover $\\mathcal{C}^\\star$ by a consistent tie-breaking rule.",
+  "checked": "2026-12-07"
+ },
+ "2612.06420": {
+  "found": true,
+  "title": "After ETH: Directed Hamiltonicity in Subexponential Time",
+  "authors": [
+   "Ajaykrishnan E S",
+   "Daniel Lokshtanov",
+   "Saket Saurabh",
+   "Jie Xue"
+  ],
+  "year": "2026",
+  "category": "cs.DS",
+  "summary": "We show that {\\sc Hamiltonian Cycle} and {\\sc Hamiltonian Path} both have algorithms running in time $2^{O_δ(n/\\log^{1/2-δ}n)}$ for every $δ\\in (0,\\frac{1}{2})$, assuming the recent $2^{O_k(N\\log\\log N/\\sqrt{\\log N})}$ time algorithms for counting satisfying assignments of a CNF formula of width $k$ on $N$ variables.",
+  "checked": "2026-12-07"
  }
 }
