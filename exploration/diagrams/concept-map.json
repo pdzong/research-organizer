@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Concept map: how the cards connect",
+    "output": "diagrams/concept-map.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "backend": {
+          "label": "Draft card"
+        },
+        "external": {
+          "label": "Stub card"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "attention-efficiency",
+      "type": "backend",
+      "label": "Attention efficiency",
+      "sublabel": "draft",
+      "explanation": "How far can attention be cut without losing quality? Cheap layers trade exact recall for cost; hybrids keep a few exact-access layers.",
+      "pos": [
+        440,
+        220
+      ]
+    },
+    {
+      "id": "associative-memory",
+      "type": "backend",
+      "label": "Associative memory",
+      "sublabel": "draft",
+      "explanation": "What limits associative memory capacity? One fixed matrix holds about as many clean associations as its dimension; exact recall needs memory that grows with what is stored.",
+      "pos": [
+        440,
+        380
+      ]
+    },
+    {
+      "id": "state-space-models",
+      "type": "external",
+      "label": "State space models",
+      "sublabel": "stub",
+      "explanation": "Fixed-state sequence models inherited from linear systems; diagonal ones track only commutative structure.",
+      "pos": [
+        440,
+        60
+      ]
+    },
+    {
+      "id": "test-time-training",
+      "type": "external",
+      "label": "Test-time training",
+      "sublabel": "stub",
+      "explanation": "Recurrent state as a small model trained online.",
+      "pos": [
+        840,
+        220
+      ]
+    },
+    {
+      "id": "latent-reasoning",
+      "type": "backend",
+      "label": "Latent reasoning",
+      "sublabel": "draft",
+      "explanation": "Can a model reason in continuous vectors instead of words? In theory yes, in parallel; pretrained models collapse their thoughts to one path. Models built for it from scratch (BDH-CQ) do use their latent steps.",
+      "pos": [
+        440,
+        560
+      ]
+    },
+    {
+      "id": "latent-reasoning-scaling",
+      "type": "backend",
+      "label": "Latent reasoning at scale",
+      "sublabel": "draft",
+      "explanation": "Can in-context latent reasoners like BDH-CQ scale to frontier models? Not shown: the 1B–600B claim has no data. Looping adds reasoning per parameter but no knowledge.",
+      "pos": [
+        440,
+        720
+      ]
+    },
+    {
+      "id": "looped-transformers",
+      "type": "backend",
+      "label": "Looped transformers",
+      "sublabel": "draft",
+      "explanation": "What do looped (recurrent-depth) transformers buy? Depth without parameters, not without compute. Looped MoE wins at matched budgets, but the best-controlled study traces the gain to design, not weight reuse.",
+      "pos": [
+        40,
+        560
+      ]
+    },
+    {
+      "id": "multi-agent-communication",
+      "type": "backend",
+      "label": "Multi-agent communication",
+      "sublabel": "draft",
+      "explanation": "Do LLM agents reason better together, and does latent talk help? Voting explains most debate gains; latent beliefs cut tokens but do not yet beat text debate.",
+      "pos": [
+        840,
+        560
+      ]
+    },
+    {
+      "id": "vision-encoder",
+      "type": "backend",
+      "label": "Vision encoder",
+      "sublabel": "draft",
+      "explanation": "Does a multimodal model need a separate, pretrained vision encoder? Pretrained prior optional, dedicated vision parameters essential, and they can sit in the first backbone layers.",
+      "pos": [
+        40,
+        220
+      ]
+    },
+    {
+      "id": "mixture-of-experts",
+      "type": "external",
+      "label": "Mixture of experts",
+      "sublabel": "stub",
+      "explanation": "When should parameters be reserved for some tokens? Mixture of experts and modality-specific parameters.",
+      "pos": [
+        40,
+        380
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Memory and sequence mixing",
+      "wraps": [
+        "attention-efficiency",
+        "associative-memory",
+        "state-space-models",
+        "test-time-training"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Reasoning and depth",
+      "wraps": [
+        "latent-reasoning",
+        "latent-reasoning-scaling",
+        "looped-transformers",
+        "multi-agent-communication"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Modality capacity",
+      "wraps": [
+        "vision-encoder",
+        "mixture-of-experts"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "am-ae",
+      "from": "associative-memory",
+      "to": "attention-efficiency",
+      "label": "linear attn = matrix memory"
+    },
+    {
+      "id": "ssm-ae",
+      "from": "state-space-models",
+      "to": "attention-efficiency",
+      "label": "SSM ≈ linear attention"
+    },
+    {
+      "id": "ttt-ae",
+      "from": "test-time-training",
+      "to": "attention-efficiency",
+      "label": "delta step = gradient step"
+    },
+    {
+      "id": "am-ttt",
+      "from": "associative-memory",
+      "to": "test-time-training",
+      "label": "storing = online regression"
+    },
+    {
+      "id": "lr-lrs",
+      "from": "latent-reasoning",
+      "to": "latent-reasoning-scaling",
+      "label": "does it scale?"
+    },
+    {
+      "id": "lt-lr",
+      "from": "looped-transformers",
+      "to": "latent-reasoning",
+      "label": "recurrence in depth"
+    },
+    {
+      "id": "lt-lrs",
+      "from": "looped-transformers",
+      "to": "latent-reasoning-scaling",
+      "label": "loops: reasoning, not facts"
+    },
+    {
+      "id": "lr-mac",
+      "from": "latent-reasoning",
+      "to": "multi-agent-communication",
+      "label": "soft tokens between agents"
+    },
+    {
+      "id": "moe-ve",
+      "from": "mixture-of-experts",
+      "to": "vision-encoder",
+      "label": "modality-reserved params"
+    },
+    {
+      "id": "am-lr",
+      "from": "associative-memory",
+      "to": "latent-reasoning",
+      "label": "superposition: d limit"
+    },
+    {
+      "id": "am-lrs",
+      "from": "associative-memory",
+      "to": "latent-reasoning-scaling",
+      "label": "Hebbian context",
+      "labelDy": -95
+    },
+    {
+      "id": "ae-lrs",
+      "from": "attention-efficiency",
+      "to": "latent-reasoning-scaling",
+      "label": "hybrid memory"
+    },
+    {
+      "id": "lt-moe",
+      "from": "looped-transformers",
+      "to": "mixture-of-experts",
+      "label": "loop or add experts"
+    },
+    {
+      "id": "ae-ve",
+      "from": "attention-efficiency",
+      "to": "vision-encoder",
+      "label": "~1,000 tokens per image"
+    },
+    {
+      "id": "moe-am",
+      "from": "mixture-of-experts",
+      "to": "associative-memory",
+      "label": "routing to memory slots"
+    },
+    {
+      "id": "am-mac",
+      "from": "associative-memory",
+      "to": "multi-agent-communication",
+      "label": "basins (interpretation)",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "How to read it",
+      "items": [
+        "Arrows point from the card whose idea is reused",
+        "Each label paraphrases a sentence in one of the two cards",
+        "Links listed only under Related are not drawn"
+      ]
+    }
+  ]
+}

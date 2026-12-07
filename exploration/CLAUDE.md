@@ -151,6 +151,13 @@ Rules:
 - Run `finalize`, export both SVGs, look at a screenshot before publishing,
   then rebuild the viewer. Log the diagram in the card's Log.
 
+The home-page concept map is `diagrams/concept-map.json` (one box per card,
+grouped by theme). Update it whenever a card is added, changes status, or
+gains or loses a stated link to another card. Draw only links a card states
+in a sentence, labelled with that sentence's point; links listed only under
+Related are not drawn. `py viewer/build.py` warns when the map and the cards
+disagree.
+
 ## Git
 
 This folder lives in the `research_agent` repository. At the end of a session

@@ -47,3 +47,12 @@ Notes from the pilot:
   years.
 - Its node types are software roles (backend, database...). Rename them per
   diagram with `meta.legend.entries`.
+
+## Concept map
+
+`concept-map.json` is the home-page map: one box per card, grouped by theme,
+with an arrow only for links a card states in a sentence. Box positions are
+set by hand (`pos`), because automatic layout crossed 9 arrows. After
+re-rendering, `build.py` reads each box's position from the SVG and lays a
+link to the card over it, and it warns when the map has drifted from the
+cards.

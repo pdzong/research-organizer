@@ -306,9 +306,39 @@ def git_meta() -> dict:
             "commitDate": run("log", "-1", "--format=%cs")}
 
 
+CONCEPT_MAP = "concept-map"
+MAP_NODE = re.compile(r'<g id="node-([a-z0-9-]+)" data-node-id="[^"]+".*?<rect x="([\d.]+)" y="([\d.]+)" '
+                      r'width="([\d.]+)" height="([\d.]+)"', re.S)
+
+
+def concept_map(cards: list[dict]) -> dict | None:
+    """Box positions of the Archify concept map, so the page can make boxes clickable.
+
+    Also warns when the map has drifted from the cards: a card missing from the
+    map, a box with no card, or an arrow between cards that no longer link.
+    """
+    svg_path = VAULT / "diagrams" / f"{CONCEPT_MAP}.light.svg"
+    if not svg_path.exists():
+        return None
+    svg = svg_path.read_text(encoding="utf-8")
+    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
+    nodes = {m.group(1): [float(v) for v in m.groups()[1:]] for m in MAP_NODE.finditer(svg)}
+    slugs = {c["slug"] for c in cards}
+    for s in sorted(slugs - nodes.keys()):
+        print(f"warning: concept map has no box for card {s}; update diagrams/{CONCEPT_MAP}.json")
+    for s in sorted(nodes.keys() - slugs):
+        print(f"warning: concept map box {s} has no card")
+    linked = {frozenset((c["slug"], t)) for c in cards for t in c["related"] + c["links"]}
+    spec = json.loads((VAULT / "diagrams" / f"{CONCEPT_MAP}.json").read_text(encoding="utf-8"))
+    for e in spec.get("connections", []):
+        if frozenset((e["from"], e["to"])) not in linked:
+            print(f"warning: concept map arrow {e['from']} -> {e['to']} has no link in either card")
+    return {"w": vb[2], "h": vb[3], "nodes": nodes}
+
+
 def copy_diagrams() -> int:
-    """Copy diagrams referenced by ```diagram blocks into site/diagrams/."""
-    names = set()
+    """Copy diagrams referenced by ```diagram blocks (and the concept map) into site/diagrams/."""
+    names = {CONCEPT_MAP} if (VAULT / "diagrams" / f"{CONCEPT_MAP}.json").exists() else set()
     for path in [*(VAULT / "cards").glob("*.md"), *(VAULT / "radar").glob("*.md")]:
         for block in DIAGRAM_BLOCK.findall(path.read_text(encoding="utf-8")):
             try:
@@ -369,6 +399,7 @@ def main() -> None:
         "cards": cards,
         "radars": radars,
         "papers": papers,
+        "conceptMap": concept_map(cards),
     }
 
     SITE.mkdir(exist_ok=True)

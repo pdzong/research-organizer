@@ -337,6 +337,13 @@ details.more > summary::-webkit-details-marker { display: none; }
 .stat span { font-size: 12.5px; color: var(--muted); }
 .home-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; }
 @media (max-width: 1000px) { .home-grid { grid-template-columns: minmax(0, 1fr); } }
+.home-grid.wide { grid-template-columns: minmax(0, 1fr); }
+.map-figure { position: relative; padding: 0; box-shadow: none; margin: 0; }
+.map-figure img { max-height: none; }
+.map-hit { position: absolute; border-radius: 8px; }
+.map-hit:hover, .map-hit:focus-visible { box-shadow: 0 0 0 2px var(--accent); outline: none; }
+.map-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); font-family: var(--font-ui); }
+.section-title a.eyebrow { text-decoration: none; color: var(--accent); }
 .panel { background: var(--surface); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); padding: 18px 20px; min-width: 0; }
 .map svg { width: 100%; height: auto; display: block; }
 .map .node { cursor: pointer; }
@@ -726,7 +733,23 @@ const scrollTo = el => el.scrollIntoView({ behavior: matchMedia("(prefers-reduce
 /* ---------- views ---------- */
 const footer = () => `<footer class="site"><span>Built ${esc(V.built || "")}${V.commit ? ` from commit <span class="mono">${esc(V.commit)}</span>` : ""}</span><span>Rebuild with <code>py viewer/build.py</code></span></footer>`;
 
+// The Archify concept map (diagrams/concept-map.json), when the build found one:
+// light and dark stills with a clickable link laid over each card's box.
+function archifyMap(m) {
+  const pct = (v, of) => `${(100 * v / of).toFixed(3)}%`;
+  const hits = Object.entries(m.nodes).filter(([s]) => bySlug[s]).map(([s, [x, y, w, h]]) => {
+    const c = bySlug[s], open = c.open.filter(o => !o.done).length;
+    return `<a class="map-hit" href="#card-${s}" style="left:${pct(x, m.w)};top:${pct(y, m.h)};width:${pct(w, m.w)};height:${pct(h, m.h)}" ` +
+      `data-tip="${esc(`${c.title} · ${c.status} · ${open} open question${open === 1 ? "" : "s"}`)}" aria-label="${esc(c.title)}"></a>`;
+  }).join("");
+  return `<section class="panel map"><div class="section-title"><h2>Concept map</h2><a class="eyebrow" href="diagrams/concept-map.html" target="_blank" rel="noopener">Open interactive ↗</a></div>` +
+    `<div class="diagram map-figure"><img class="d-light" src="diagrams/concept-map.light.svg" alt="Concept map: how the cards connect, grouped by theme">` +
+    `<img class="d-dark" src="diagrams/concept-map.dark.svg" alt="Concept map: how the cards connect, grouped by theme">${hits}</div>` +
+    `<p class="map-note">Arrows point from the card whose idea is reused. Click a box to open its card.</p></section>`;
+}
+
 function conceptMap() {
+  if (V.conceptMap) return archifyMap(V.conceptMap);
   const W = 640, H = 380, nodes = V.cards.map(c => ({ c })), idx = Object.fromEntries(nodes.map(n => [n.c.slug, n]));
   const key = (a, b) => [a, b].sort().join("|"), edges = new Map();
   V.cards.forEach(c => {
@@ -768,7 +791,7 @@ function viewHome() {
       <div class="stats"><div class="stat"><b>${V.cards.length}</b><span>cards</span></div><div class="stat"><b>${V.cards.filter(c => c.status !== "stub").length}</b><span>beyond stub</span></div>
         <div class="stat"><b>${openCount}</b><span>open questions</span></div><div class="stat"><b>${Object.keys(P).length}</b><span>papers cited</span></div>
         ${latest ? `<div class="stat"><b><a href="#radar-${esc(latest.id)}" style="text-decoration:none">${esc(latest.id)}</a></b><span>latest radar</span></div>` : ""}</div></section>
-    <div class="home-grid">${conceptMap()}
+    <div class="home-grid${V.conceptMap ? " wide" : ""}">${conceptMap()}
       <section class="panel"><div class="section-title"><h2>Recently changed</h2></div><div class="changes">${changes.map(l => `<div class="change"><div class="top"><span class="when">${esc(fmtDate(l.date))}</span><a href="#card-${l.c.slug}">${esc(shortName(l.c.slug))}</a></div><p>${mdInline(l.md.split(/\n\s*(?:[-*] |\n)/)[0].replace(/\s*\n\s*/g, " "))}</p></div>`).join("")}</div></section></div>
     <section><div class="section-title"><h2>Cards</h2>${evLegend()}</div><div class="cards">${cards.map(c => {
       const dc = depthCoverage(c);
