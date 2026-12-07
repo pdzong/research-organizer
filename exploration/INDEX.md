@@ -9,6 +9,7 @@
 | [State space models and control theory](cards/state-space-models.md) | stub | Fixed-state sequence models inherited from linear systems; diagonal ones track only commutative structure. |
 | [Learning at test time](cards/test-time-training.md) | stub | Recurrent state as a small model trained online. |
 | [Does a multimodal model need a separate, pretrained vision encoder?](cards/vision-encoder.md) | draft | Pretrained prior optional, dedicated vision parameters essential, and they can sit in the first backbone layers. |
+| [What do promptable segmentation models like SAM 3 buy, and where do they stop?](cards/segment-anything.md) | draft | Concept prompts plus a data engine roughly double accuracy over earlier systems; limits are out-of-domain concepts, long queries, and video cost per tracked object (SAM 3.1 batches 16; SAM1K windows reach 1,024). |
 | [When should parameters be reserved for some tokens?](cards/mixture-of-experts.md) | stub | Mixture of experts and modality-specific parameters. |
 | [Do LLM agents reason better together, and does latent talk help?](cards/multi-agent-communication.md) | draft | Voting explains most debate gains (pooled: about 4 points below matched baselines); latent beliefs cut tokens but do not yet beat text debate. |
 | [Can a model reason in continuous vectors instead of words?](cards/latent-reasoning.md) | draft | Continuous thoughts can search in parallel in theory, but pretrained models collapse them to one path: pretraining reads inputs as single tokens, the feedback loop amplifies the leader, and answer-only training rewards shortcuts. Models built for it from scratch (BDH-CQ) do use their latent steps. |
@@ -157,6 +158,15 @@ The `/radar` skill checks new papers against this list.
   hypothesis, which would carry attention lower bounds with it?
 - [exponential-time-hypothesis] Do signed network sums speed up exact
   tensor-network contraction at practical sizes?
+- [segment-anything] Does the released SAM 3.1 code reproduce the reported
+  VOS numbers (MOSEv2 62.3 versus 44.5 measured)?
+- [segment-anything] Can text-only concept prompts reach exemplar-level
+  accuracy in niche domains without fine-tuning?
+- [segment-anything] Will multimodal LLMs close the boundary gap at
+  IoU ≥ 0.9, and at what cost per image?
+- [segment-anything] Can video segmentation stay sublinear in per-object cost
+  with objects appearing mid-video?
+- [segment-anything] Do long-video rankings change under volumetric J&F?
 
 ## Radar reports
 

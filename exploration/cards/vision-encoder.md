@@ -1,9 +1,10 @@
 # Does a multimodal model need a separate, pretrained vision encoder?
 
 Status: draft
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 Related: [mixture of experts](mixture-of-experts.md) ·
-[attention efficiency](attention-efficiency.md)
+[attention efficiency](attention-efficiency.md) ·
+[segment anything](segment-anything.md)
 
 ## L0 Headline
 
@@ -331,3 +332,6 @@ To fill on request (`/deepen vision-encoder L3`). Planned content:
 - 2026-11-30: added the MoE lesion study (2611.31576) and the video
   early-fusion knockouts (2611.35913) to Combination, from the
   [2026-W48 radar](../radar/2026-W48.md). Both read in full by a helper agent.
+- 2026-12-07: linked the new [segment anything](segment-anything.md) card
+  (SAM 3 spends about 450M of 850M parameters on a dedicated Perception
+  Encoder).

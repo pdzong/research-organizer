@@ -140,8 +140,19 @@
       "sublabel": "draft",
       "explanation": "Can SAT be solved in subexponential time? Two unrefereed AI-written preprints claim #k-SAT in 2^{o(n)}, refuting ETH and SETH; purely asymptotic.",
       "pos": [
+        1240,
+        60
+      ]
+    },
+    {
+      "id": "segment-anything",
+      "type": "backend",
+      "label": "Segment anything",
+      "sublabel": "draft",
+      "explanation": "What do promptable segmentation models like SAM 3 buy? Concept prompts plus a data engine; limits are out-of-domain concepts, long queries, and video cost per tracked object.",
+      "pos": [
         40,
-        40
+        60
       ]
     }
   ],
@@ -168,8 +179,9 @@
     },
     {
       "kind": "region",
-      "label": "Modality capacity",
+      "label": "Vision and modality",
       "wraps": [
+        "segment-anything",
         "vision-encoder",
         "mixture-of-experts"
       ]
@@ -286,6 +298,12 @@
       "from": "exponential-time-hypothesis",
       "to": "attention-efficiency",
       "label": "SETH bounds rest on OV"
+    },
+    {
+      "id": "ve-sa",
+      "from": "vision-encoder",
+      "to": "segment-anything",
+      "label": "dedicated encoder: 450M of 850M"
     }
   ],
   "cards": [
