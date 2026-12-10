@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jak działa współczesne AI — Pięć skoków i sześć przełomów</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --paper: #F7F4EE;
+  --paper-2: #EFEAE0;
+  --ink: #181715;
+  --ink-2: #46423C;
+  --muted: #787166;
+  --line: #DDD5C7;
+  --dark-bg: #161513;
+  --dark-surface: #22201D;
+  --dark-ink: #F3EFE6;
+  --dark-ink-2: #C8C1B4;
+  --dark-muted: #938B7E;
+  --dark-line: #312E29;
+  --terra: #A94424;
+  --terra-soft: #F3E3DC;
+  --terra-dark: #DC7B58;
+  --pine: #1E5A4B;
+  --pine-soft: #DFECE8;
+  --slate: #2E4766;
+  --slate-soft: #E3EAF2;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #11100F;
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- stage ---------- */
+.viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding-bottom: 42px;
+}
+.stage-wrap {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  transform-origin: center center;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 58px 72px 54px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+.slide.dark {
+  background: var(--dark-bg);
+  color: var(--dark-ink);
+}
+
+/* ---------- header & footer ---------- */
+.s-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--muted);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.slide.dark .s-head {
+  color: var(--dark-muted);
+  border-bottom-color: var(--dark-line);
+}
+.s-head .idx {
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.s-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.s-foot .idx {
+  white-space: nowrap;
+  flex: none;
+}
+.slide.dark .s-foot {
+  border-top-color: var(--dark-line);
+  color: var(--dark-muted);
+}
+.limit-note {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--ink-2);
+}
+.limit-note b {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 700;
+  flex: none;
+}
+
+/* ---------- typography ---------- */
+h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 500; }
+.title-xl {
+  font-size: 74px;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  max-width: 14ch;
+}
+.title-lg {
+  font-size: 46px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.title-md {
+  font-size: 38px;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+.lead {
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 52ch;
+  margin: 0;
+}
+.slide.dark .lead { color: var(--dark-ink-2); }
+.accent-word { color: var(--terra); font-style: italic; }
+.slide.dark .accent-word { color: var(--terra-dark); }
+
+/* ---------- cover & chapter layouts ---------- */
+.cover-body {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 48px;
+  align-items: center;
+  flex: 1;
+  padding: 20px 0;
+}
+.cover-left { display: grid; gap: 26px; align-content: center; }
+.kicker {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terra-dark);
+}
+.chapter-body {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 28px;
+  max-width: 960px;
+}
+.chapter-quote {
+  font-family: var(--serif);
+  font-size: 48px;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--dark-ink);
+  margin: 0;
+}
+.trio-line {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 12px;
+  padding-top: 28px;
+  border-top: 1px solid var(--dark-line);
+}
+.trio-line div span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dark-muted);
+  margin-bottom: 6px;
+}
+.trio-line div b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--dark-ink);
+  margin-bottom: 6px;
+}
+.trio-line div p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--dark-ink-2);
+}
+
+/* ---------- 5 leaps timeline ---------- */
+.leaps-body {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 28px;
+}
+.leaps-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.leap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 18px 22px;
+  border-top: 2px solid var(--line);
+  background: transparent;
+}
+.leap-card.now {
+  border-top: 3px solid var(--terra);
+  background: var(--paper-2);
+  border-radius: 0 0 10px 10px;
+}
+.leap-card .n {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.leap-card.now .n { color: var(--terra); font-weight: 600; }
+.leap-card h3 {
+  font-size: 22px;
+  line-height: 1.18;
+  color: var(--ink);
+}
+.leap-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.48;
+  color: var(--ink-2);
+}
+.leap-card .tag {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.leap-card.now .tag { color: var(--terra); }
+
+/* ---------- Challenge -> Solution slides ---------- */
+.pair-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 500px 1fr;
+  gap: 54px;
+  align-items: center;
+  padding: 12px 0;
+}
+.pair-copy {
+  display: grid;
+  gap: 22px;
+  align-content: center;
+}
+.block {
+  padding-left: 18px;
+  border-left: 3px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+.block.challenge { border-left-color: var(--terra); }
+.block.solution { border-left-color: var(--pine); }
+.block .lbl {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.block.challenge .lbl { color: var(--terra); }
+.block.solution .lbl { color: var(--pine); }
+.block p {
+  margin: 0;
+  font-size: 17.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.block .sub {
+  font-size: 14.5px;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.diagram-box {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px 26px;
+  display: grid;
+  place-items: center;
+  height: 440px;
+}
+.diagram-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- System overview & Frontier ---------- */
+.cols-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px;
+  margin-top: 14px;
+}
+.col-card {
+  border-top: 2px solid var(--ink);
+  padding-top: 20px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.col-card .num {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--terra);
+}
+.col-card h3 {
+  font-size: 27px;
+  line-height: 1.18;
+}
+.col-card p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.col-card .ex {
+  margin-top: 6px;
+  padding: 12px 14px;
+  background: var(--paper-2);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* ---------- controls bar ---------- */
+.hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42px;
+  background: #171614;
+  border-top: 1px solid #2A2824;
+  color: #B4ADA1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  font-size: 13px;
+  z-index: 40;
+}
+.hud-group { display: flex; align-items: center; gap: 10px; }
+.hud button {
+  background: transparent;
+  color: #DDD6C8;
+  border: 1px solid #35322D;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.hud button:hover { background: #292723; color: #FFF; }
+.hud button.on { background: var(--terra); border-color: var(--terra); color: #FFF; }
+.hud .counter { font-family: var(--mono); font-size: 12.5px; color: #EFEAE0; min-width: 60px; text-align: center; }
+.hud .hint { color: #8A8377; font-size: 12px; }
+
+/* ---------- speaker notes drawer ---------- */
+.notes-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 56px;
+  width: min(460px, calc(100vw - 40px));
+  background: rgba(22, 21, 19, 0.96);
+  color: #EFEAE0;
+  border: 1px solid #3A3630;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+  display: none;
+}
+.notes-panel.open { display: block; }
+.notes-panel .nt-head {
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--terra-dark);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.notes-panel p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: #DCD5C9;
+}
+
+/* ---------- overview grid ---------- */
+.grid-overlay {
+  position: fixed;
+  inset: 0 0 42px 0;
+  background: rgba(16, 15, 13, 0.96);
+  z-index: 45;
+  padding: 36px 48px;
+  overflow-y: auto;
+  display: none;
+}
+.grid-overlay.open { display: block; }
+.grid-items {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+.grid-item {
+  background: #211F1C;
+  border: 1px solid #34312C;
+  border-radius: 10px;
+  padding: 16px 18px;
+  text-align: left;
+  color: #EFEAE0;
+  cursor: pointer;
+  display: grid;
+  gap: 6px;
+}
+.grid-item:hover, .grid-item.cur { border-color: var(--terra-dark); background: #2A2723; }
+.grid-item span { font-family: var(--mono); font-size: 11.5px; color: var(--terra-dark); }
+.grid-item b { font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.25; }
+
+/* ---------- print / PDF export ---------- */
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+@media print {
+  html, body { background: none; width: 1280px; height: auto; }
+  .viewport { position: static; display: block; padding: 0; overflow: visible; }
+  .stage-wrap { width: 1280px; height: auto; transform: none !important; box-shadow: none; }
+  .slide {
+    position: relative;
+    display: flex !important;
+    page-break-after: always;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .hud, .notes-panel, .grid-overlay { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="viewport" id="viewport">
+<div class="stage-wrap" id="stage">
+
+<!-- ==================== SLIDE 01: COVER ==================== -->
+<section class="slide dark active" data-title="Jak działa współczesne AI" data-notes="Zacznij spokojnie: nie chodzi o kolejne narzędzie ani modny skrót. Chcemy zobaczyć, czym właściwie jest dzisiejsze AI na tle historii ludzkiej wiedzy — i jakie 6 konkretnych problemów musieliśmy rozwiązać, żeby działało tak, jak działa dziś.">
+  <div class="s-head">
+    <span>Wprowadzenie do fundamentów AI</span>
+    <span class="idx">01 / 12</span>
+  </div>
+  <div class="cover-body">
+    <div class="cover-left">
+      <div class="kicker">Od historii wiedzy do idei, które działają dziś</div>
+      <h1 class="title-xl">Jak działa <span class="accent-word">współczesne</span> AI</h1>
+      <p class="lead">Pięć wielkich skoków w historii ludzkiej wiedzy — oraz sześć par „wyzwanie → rozwiązanie”, które tworzą fundament dzisiejszych modeli.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 380 380" role="img" aria-label="Pięć punktów przechodzących w sieć powiązań">
+        <defs>
+          <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#DC7B58" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#DC7B58" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="215" cy="190" r="145" fill="url(#glow1)"/>
+        <!-- subtle orbital rings -->
+        <circle cx="215" cy="190" r="126" fill="none" stroke="#34302B" stroke-width="1" stroke-dasharray="3 5"/>
+        <circle cx="215" cy="190" r="82" fill="none" stroke="#3A352F" stroke-width="1"/>
+        <!-- associative edges -->
+        <g stroke="#575046" stroke-width="1.2">
+          <line x1="88" y1="286" x2="152" y2="232"/>
+          <line x1="152" y1="232" x2="215" y2="190"/>
+          <line x1="215" y1="190" x2="296" y2="146"/>
+          <line x1="215" y1="190" x2="262" y2="268"/>
+          <line x1="215" y1="190" x2="156" y2="112"/>
+          <line x1="156" y1="112" x2="296" y2="146"/>
+          <line x1="296" y1="146" x2="262" y2="268"/>
+          <line x1="152" y1="232" x2="262" y2="268"/>
+          <line x1="156" y1="112" x2="152" y2="232"/>
+          <line x1="215" y1="190" x2="230" y2="76"/>
+        </g>
+        <!-- highlighted path -->
+        <path d="M 60 315 C 125 275, 160 225, 215 190 C 260 162, 290 132, 326 92" fill="none" stroke="#DC7B58" stroke-width="2.2"/>
+        <!-- 5 leap nodes -->
+        <circle cx="60" cy="315" r="5" fill="#938B7E"/>
+        <circle cx="118" cy="272" r="6" fill="#B5ADA0"/>
+        <circle cx="168" cy="222" r="7" fill="#D2CBBF"/>
+        <circle cx="215" cy="190" r="9" fill="#F3EFE6"/>
+        <circle cx="326" cy="92" r="11" fill="#DC7B58"/>
+        <!-- peripheral concept dots -->
+        <circle cx="156" cy="112" r="4.5" fill="#8A8276"/>
+        <circle cx="296" cy="146" r="5" fill="#C8C1B4"/>
+        <circle cx="262" cy="268" r="4.5" fill="#8A8276"/>
+        <circle cx="230" cy="76" r="4" fill="#8A8276"/>
+        <circle cx="152" cy="232" r="4.5" fill="#9A9286"/>
+      </svg>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span>Mapa idei dla każdego, kto chce zrozumieć fundamenty — bez żargonu i bez magii</span>
+    <span class="idx">Nawigacja: ← → · Notatki: N · Podgląd: G</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 02: 5 LEAPS ==================== -->
+<section class="slide" data-title="Pięć skoków ludzkiej wiedzy" data-notes="Ludzkość nie stała się mądrzejsza dzięki większym mózgom, lecz dzięki temu, jak wyciągała wiedzę na zewnątrz. Mowa, pismo, nauka, komputery — każdy skok zwiększał zasięg lub precyzję, ale wiedza wciąż była bierna, dopóki nie przyszedł człowiek. Skok nr 5 zmienia właśnie to.">
+  <div class="s-head">
+    <span>Kontekst historyczny</span>
+    <span class="idx">02 / 12</span>
+  </div>
+  <div class="leaps-body">
+    <div>
+      <h2 class="title-lg">Pięć skoków w historii <span class="accent-word">ludzkiej wiedzy</span></h2>
+      <p class="lead" style="margin-top:10px;">Za każdym razem, gdy zmienialiśmy sposób zapisu i łączenia wiedzy, zmieniała się skala naszej cywilizacji.</p>
+    </div>
+    <!-- subtle progression arc -->
+    <svg viewBox="0 0 1136 58" style="width:100%;height:58px;display:block;" aria-hidden="true">
+      <line x1="20" y1="42" x2="1116" y2="42" stroke="#DDD5C7" stroke-width="1.5"/>
+      <path d="M 110 42 C 340 42, 650 38, 1020 14" fill="none" stroke="#A94424" stroke-width="2" stroke-dasharray="5 5"/>
+      <circle cx="110" cy="42" r="5" fill="#787166"/>
+      <circle cx="338" cy="41" r="5" fill="#787166"/>
+      <circle cx="566" cy="37" r="5.5" fill="#46423C"/>
+      <circle cx="794" cy="29" r="6" fill="#181715"/>
+      <circle cx="1022" cy="14" r="8" fill="#A94424"/>
+    </svg>
+    <div class="leaps-grid">
+      <div class="leap-card">
+        <span class="n">SKOK 01</span>
+        <h3>Mowa</h3>
+        <p>Kompresja doświadczeń w symbole, które można przekazać drugiemu człowiekowi.</p>
+        <span class="tag">Wiedza między umysłami</span>
+      </div>
+      <div class="leap-card">
+        <span class="n">SKOK 02</span>
+        <h3>Pismo i druk</h3>
+        <p>Pamięć oddzielona od długości życia — trwała, ale całkowicie bierna.</p>
+        <span class="tag">Trwałe archiwum</span>
+      </div>
+      <div class="leap-card">
+        <span class="n">SKOK 03</span>
+        <h3>Matematyka i nauka</h3>
+        <p>Zapisywanie ogólnych praw oraz weryfikacja hipotez przez eksperyment.</p>
+        <span class="tag">Reguły + weryfikacja</span>
+      </div>
+      <div class="leap-card">
+        <span class="n">SKOK 04</span>
+        <h3>Komputery i Internet</h3>
+        <p>Bezbłędne wykonywanie jawnych instrukcji oraz globalny indeks zasobów.</p>
+        <span class="tag">Dokładność + dostęp</span>
+      </div>
+      <div class="leap-card now">
+        <span class="n">SKOK 05 · DZIŚ</span>
+        <h3>Fundamentowe AI</h3>
+        <p>Zapisana wiedza ludzkości skompresowana w aktywne, skojarzeniowe medium.</p>
+        <span class="tag">Aktywna synteza</span>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span>Przełomem nie jest samo „więcej danych”, lecz zmiana charakteru zapisanej wiedzy: z biernej w aktywną.</span>
+    <span class="idx">Skoki 1–5</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 03: LEAP 5 CHAPTER ==================== -->
+<section class="slide dark" data-title="Skok nr 5: Czym właściwie jest AI?" data-notes="To zdanie warto zostawić słuchaczom na 5 sekund ciszy. Książka nie odpowie sama, komputer nie zrozumie niejednoznacznej intencji. AI wypełnia lukę między nimi: staje się programowalną intuicją. Teraz rozłożymy ten piąty skok na 6 zrozumiałych par: wyzwanie i rozwiązanie.">
+  <div class="s-head">
+    <span>Skok nr 5 w zbliżeniu</span>
+    <span class="idx">03 / 12</span>
+  </div>
+  <div class="chapter-body">
+    <div class="kicker">Sedno zmiany</div>
+    <p class="chapter-quote">Wiedza przestaje być bierną biblioteką czekającą na czytelnika — staje się <span class="accent-word">programowalną intuicją</span>.</p>
+    <div class="trio-line">
+      <div>
+        <span>KSIĄŻKA</span>
+        <b>Przechowuje</b>
+        <p>Trzyma dokładnie to, co zapisano. Sama niczego nie połączy.</p>
+      </div>
+      <div>
+        <span>KOMPUTER</span>
+        <b>Wykonuje reguły</b>
+        <p>Liczy bezbłędnie, ale tylko wtedy, gdy dokładnie opiszemy każdy krok.</p>
+      </div>
+      <div>
+        <span>WSPÓŁCZESNE AI</span>
+        <b>Kojarzy, szuka, działa</b>
+        <p>Łączy odległe dziedziny przez podobieństwo, testuje hipotezy i używa narzędzi.</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span>Jak to było możliwe? Rozłóżmy Skok nr 5 na 6 konkretnych par: wyzwanie → rozwiązanie.</span>
+    <span class="idx">Część II</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 04: PAIR 1 - COMPRESSION ==================== -->
+<section class="slide" data-title="Para 1: Kompresja i rozumienie" data-notes="Dlaczego coś tak prostego jak zgadywanie kolejnego słowa uczy modelu fizyki, składni i programowania? Bo sieć ma ograniczony rozmiar. Gdy nie możesz wszystkiego wykuć na pamięć, jedyny sposób na dokładne przewidywanie to zrozumienie zasady. Stąd bierze się też transfer learning.">
+  <div class="s-head">
+    <span>Para 01 · Kompresja jako rozumienie</span>
+    <span class="idx">04 / 12</span>
+  </div>
+  <div class="pair-body">
+    <div class="pair-copy">
+      <h2 class="title-md">Jak nauczyć maszynę rozumieć zamiast wkuwać?</h2>
+      <div class="block challenge">
+        <span class="lbl">Wyzwanie</span>
+        <p>Świat jest zbyt złożony, by spisać jego reguły ręcznie — a pamięci zawsze zabraknie, by zapamiętać każdy przypadek osobno.</p>
+      </div>
+      <div class="block solution">
+        <span class="lbl">Rozwiązanie: Kompresja przez przewidywanie</span>
+        <p>Gdy skończony model próbuje jak najlepiej przewidzieć kolejne słowo, <b>musi odkryć ukryte prawa</b> rządzące tekstem (gramatykę, logikę, kod).</p>
+        <span class="sub">To źródło <em>transfer learningu</em>: raz skompresowana wiedza działa w tysiącach nowych zadań.</span>
+      </div>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 560 390" role="img" aria-label="Schemat kompresji wiedzy w wagach modelu">
+        <!-- Left: Vast corpus -->
+        <text x="88" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#787166" letter-spacing="1.2">ŚLAD LUDZKIEJ WIEDZY</text>
+        <g fill="#F7F4EE" stroke="#C9C0B1" stroke-width="1.4">
+          <rect x="24" y="56" width="128" height="44" rx="7"/>
+          <rect x="24" y="114" width="128" height="44" rx="7"/>
+          <rect x="24" y="172" width="128" height="44" rx="7"/>
+          <rect x="24" y="230" width="128" height="44" rx="7"/>
+          <rect x="24" y="288" width="128" height="44" rx="7"/>
+        </g>
+        <g font-size="14" fill="#46423C" text-anchor="middle">
+          <text x="88" y="83">Książki i artykuły</text>
+          <text x="88" y="141">Kod źródłowy</text>
+          <text x="88" y="199">Matematyka</text>
+          <text x="88" y="257">Rozmowy i język</text>
+          <text x="88" y="315">Obraz i dźwięk</text>
+        </g>
+        <!-- Bottleneck funnel lines -->
+        <g fill="none" stroke="#A94424" stroke-width="1.6" stroke-opacity="0.7">
+          <path d="M 152 78 C 195 78, 200 175, 232 185"/>
+          <path d="M 152 136 C 195 136, 200 184, 232 190"/>
+          <path d="M 152 194 L 232 194"/>
+          <path d="M 152 252 C 195 252, 200 204, 232 198"/>
+          <path d="M 152 310 C 195 310, 200 213, 232 203"/>
+        </g>
+        <!-- Center: Bottleneck -->
+        <rect x="232" y="128" width="122" height="132" rx="14" fill="#181715"/>
+        <text x="293" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#DC7B58" letter-spacing="1.2">WĄSKIE GARDŁO</text>
+        <text x="293" y="197" text-anchor="middle" font-size="18" font-family="Newsreader, Georgia, serif" fill="#F7F4EE">Wagi modelu</text>
+        <text x="293" y="222" text-anchor="middle" font-size="12.5" fill="#C8C1B4">skompresowane</text>
+        <text x="293" y="240" text-anchor="middle" font-size="12.5" fill="#C8C1B4">wzorce i reguły</text>
+        <!-- Output fan lines -->
+        <g fill="none" stroke="#1E5A4B" stroke-width="1.8">
+          <path d="M 354 180 C 390 172, 392 108, 424 108"/>
+          <path d="M 354 194 L 424 194"/>
+          <path d="M 354 208 C 390 216, 392 280, 424 280"/>
+        </g>
+        <!-- Right: Transfer tasks -->
+        <text x="486" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1E5A4B" letter-spacing="1.2">TRANSFER WIEDZY</text>
+        <g fill="#DFECE8" stroke="#1E5A4B" stroke-width="1.4">
+          <rect x="424" y="80" width="120" height="56" rx="9"/>
+          <rect x="424" y="166" width="120" height="56" rx="9"/>
+          <rect x="424" y="252" width="120" height="56" rx="9"/>
+        </g>
+        <g font-size="14" font-weight="600" fill="#181715" text-anchor="middle">
+          <text x="484" y="113">Tłumaczenie</text>
+          <text x="484" y="199">Pisanie kodu</text>
+          <text x="484" y="285">Analiza tekstu</text>
+        </g>
+        <text x="293" y="362" text-anchor="middle" font-size="13" fill="#787166">Nie da się wszystkiego wkuć → trzeba uchwycić regułę</text>
+      </svg>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span class="limit-note"><b>Gdzie to się kończy</b> Kompresja widzi korelacje w zapisie, ale nie zastępuje eksperymentu — dwa różne światy przyczynowe mogą zostawić podobny tekst.</span>
+    <span class="idx">Shannon · Solomonoff</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 05: PAIR 2 - GEOMETRY ==================== -->
+<section class="slide" data-title="Para 2: Geometria znaczeń" data-notes="Tu wyjaśniamy te 'mgliste skojarzenia', o których mówiłeś. Klasyczny komputer widzi słowo 'kot' i 'pies' jako zupełnie inne ciągi bajtów. Sieć neuronowa układa je jako punkty w wielowymiarowej przestrzeni — im bliższe znaczenie, tym mniejszy kąt między wektorami. To nie metafora, to dosłowna geometria.">
+  <div class="s-head">
+    <span>Para 02 · Geometria znaczeń i skojarzeń</span>
+    <span class="idx">05 / 12</span>
+  </div>
+  <div class="pair-body">
+    <div class="pair-copy">
+      <h2 class="title-md">Jak uchwycić „mgliste skojarzenia” między pojęciami?</h2>
+      <div class="block challenge">
+        <span class="lbl">Wyzwanie</span>
+        <p>Dla klasycznego komputera słowo to sztywny identyfikator — „król” i „monarcha” są tak samo odległe jak „król” i „lodówka”.</p>
+      </div>
+      <div class="block solution">
+        <span class="lbl">Rozwiązanie: Reprezentacje rozproszone</span>
+        <p>Każde pojęcie staje się <b>kierunkiem w wielowymiarowej przestrzeni</b>. Podobieństwo to kąt między wektorami, a analogie stają się zwykłym przesunięciem.</p>
+        <span class="sub">W tysiącach wymiarów mieści się znacznie więcej pojęć niż samych osi (<em>superpozycja</em>).</span>
+      </div>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 560 390" role="img" aria-label="Mapa wektorowa pojęć i analogii">
+        <!-- subtle coordinate grid -->
+        <g stroke="#E1DACD" stroke-width="1">
+          <line x1="60" y1="60" x2="60" y2="340"/>
+          <line x1="60" y1="340" x2="510" y2="340"/>
+          <line x1="60" y1="200" x2="510" y2="200" stroke-dasharray="4 5"/>
+          <line x1="285" y1="60" x2="285" y2="340" stroke-dasharray="4 5"/>
+        </g>
+        <!-- semantic clusters -->
+        <ellipse cx="185" cy="148" rx="98" ry="56" fill="#E3EAF2" fill-opacity="0.7" stroke="#2E4766" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="185" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2E4766" letter-spacing="0.8">FIZYKA I ENERGIA</text>
+
+        <ellipse cx="394" cy="238" rx="116" ry="64" fill="#DFECE8" fill-opacity="0.75" stroke="#1E5A4B" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="394" y="320" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E5A4B" letter-spacing="0.8">PAMIĘĆ I UCZENIE</text>
+
+        <!-- origin vectors -->
+        <g stroke="#8C8478" stroke-width="1.4" stroke-dasharray="3 3">
+          <line x1="60" y1="340" x2="150" y2="150"/>
+          <line x1="60" y1="340" x2="225" y2="148"/>
+          <line x1="60" y1="340" x2="345" y2="224"/>
+        </g>
+
+        <!-- analogy bridge arrow -->
+        <defs>
+          <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#A94424"/>
+          </marker>
+        </defs>
+        <path d="M 232 152 C 276 160, 304 185, 336 216" fill="none" stroke="#A94424" stroke-width="2.4" marker-end="url(#arr-t)"/>
+        <rect x="248" y="150" width="136" height="24" rx="12" fill="#F3E3DC"/>
+        <text x="316" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="#A94424">pomost skojarzeń</text>
+
+        <!-- points -->
+        <circle cx="150" cy="150" r="6" fill="#2E4766"/>
+        <text x="150" y="135" text-anchor="middle" font-size="14" font-weight="600" fill="#181715">minimum energii</text>
+
+        <circle cx="225" cy="148" r="6.5" fill="#2E4766"/>
+        <text x="225" y="180" text-anchor="middle" font-size="14" font-weight="600" fill="#181715">układ spinów</text>
+
+        <circle cx="345" cy="224" r="6.5" fill="#1E5A4B"/>
+        <text x="345" y="248" text-anchor="middle" font-size="14" font-weight="600" fill="#181715">sieć Hopfielda</text>
+
+        <circle cx="436" cy="212" r="6" fill="#1E5A4B"/>
+        <text x="436" y="198" text-anchor="middle" font-size="13.5" font-weight="600" fill="#181715">uwaga (attention)</text>
+
+        <circle cx="425" cy="260" r="5.5" fill="#1E5A4B"/>
+        <text x="425" y="280" text-anchor="middle" font-size="13" fill="#46423C">przywołanie z pamięci</text>
+
+        <text x="285" y="368" text-anchor="middle" font-size="13" fill="#787166">Bliskie kierunki = bliskie znaczenia · podobieństwo liczymy iloczynem skalarnym</text>
+      </svg>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span class="limit-note"><b>Gdzie to się kończy</b> Gdy w jednej przestrzeni upakujemy zbyt wiele pojęć, kierunki zaczynają na siebie nachodzić i zakłócać dokładne fakty.</span>
+    <span class="idx">Hinton · Superpozycja</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 06: PAIR 3 - ASSOCIATIVE MEMORY ==================== -->
+<section class="slide" data-title="Para 3: Pamięć skojarzeniowa i uwaga" data-notes="Tutaj spotykają się Hopfield i Transformer. Zamiast szukać w tabeli pod adresem #42, dajesz niepełną wskazówkę i system 'stacza się' do najbliższego pasującego wspomnienia. Mechanizm Attention w Transformerze okazuje się matematycznie równoważny nowoczesnej sieci Hopfielda — tylko działającej błyskawicznie na całym kontekście naraz.">
+  <div class="s-head">
+    <span>Para 03 · Pamięć skojarzeniowa i Transformer</span>
+    <span class="idx">06 / 12</span>
+  </div>
+  <div class="pair-body">
+    <div class="pair-copy">
+      <h2 class="title-md">Jak w locie łączyć właściwe wątki z kontekstu?</h2>
+      <div class="block challenge">
+        <span class="lbl">Wyzwanie</span>
+        <p>Wiedza zamrożona w wagach nie wystarcza. Rozmowa lub dokument wymaga dynamicznego łączenia odległych fragmentów „tu i teraz”.</p>
+      </div>
+      <div class="block solution">
+        <span class="lbl">Rozwiązanie: Pamięć skojarzeniowa → Attention</span>
+        <p><b>Sieć Hopfielda</b> przywołuje pełny wzorzec z niepełnej wskazówki. <b>Transformer</b> robi to samo na bieżącym tekście: każde słowo wysyła zapytanie i dociąga pasujące fragmenty po treści, nie po adresie.</p>
+      </div>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 560 390" role="img" aria-label="Od doliny energii Hopfielda do mechanizmu uwagi w Transformerze">
+        <!-- Top half: Hopfield energy basin -->
+        <text x="280" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#787166" letter-spacing="1.1">IDEA: SIEĆ HOPFIELDA (PRZYWOŁANIE PO TREŚCI)</text>
+        <path d="M 48 64 C 95 66, 122 146, 175 146 C 228 146, 245 78, 290 78 C 335 78, 362 152, 415 152 C 468 152, 488 74, 518 68" fill="none" stroke="#181715" stroke-width="2.2"/>
+        <!-- Rolling cue ball -->
+        <circle cx="122" cy="108" r="8" fill="#A94424"/>
+        <path d="M 131 116 C 144 130, 155 138, 166 140" fill="none" stroke="#A94424" stroke-width="2" stroke-dasharray="3 3"/>
+        <circle cx="175" cy="146" r="6" fill="#1E5A4B"/>
+        <circle cx="415" cy="152" r="6" fill="#1E5A4B"/>
+        <text x="136" y="88" text-anchor="start" font-size="13" fill="#A94424" font-weight="600">niepełna wskazówka</text>
+        <text x="175" y="172" text-anchor="middle" font-size="13" fill="#1E5A4B" font-weight="600">zapisane wspomnienie A</text>
+        <text x="415" y="177" text-anchor="middle" font-size="13" fill="#1E5A4B" font-weight="600">wspomnienie B</text>
+
+        <!-- Divider -->
+        <line x1="40" y1="204" x2="520" y2="204" stroke="#DDD5C7" stroke-width="1"/>
+
+        <!-- Bottom half: Transformer Attention -->
+        <text x="280" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#787166" letter-spacing="1.1">IMPLEMENTACJA: UWAGA W TRANSFORMERZE</text>
+        <!-- Attention arcs -->
+        <path d="M 455 305 C 420 245, 220 242, 168 305" fill="none" stroke="#1E5A4B" stroke-width="3.2"/>
+        <path d="M 455 305 C 430 264, 340 264, 315 305" fill="none" stroke="#1E5A4B" stroke-width="1.3" stroke-opacity="0.45"/>
+        <path d="M 455 305 C 400 232, 110 232, 82 305" fill="none" stroke="#787166" stroke-width="1" stroke-opacity="0.35"/>
+
+        <!-- Tokens -->
+        <g font-size="14.5" font-weight="600" text-anchor="middle">
+          <rect x="44" y="306" width="76" height="36" rx="7" fill="#F7F4EE" stroke="#C9C0B1"/>
+          <text x="82" y="329" fill="#46423C">Kiedy</text>
+
+          <rect x="130" y="306" width="84" height="36" rx="7" fill="#DFECE8" stroke="#1E5A4B" stroke-width="1.8"/>
+          <text x="172" y="329" fill="#181715">pamięć</text>
+
+          <rect x="224" y="306" width="76" height="36" rx="7" fill="#F7F4EE" stroke="#C9C0B1"/>
+          <text x="262" y="329" fill="#46423C">jest</text>
+
+          <rect x="310" y="306" width="84" height="36" rx="7" fill="#F7F4EE" stroke="#C9C0B1"/>
+          <text x="352" y="329" fill="#46423C">pełna,</text>
+
+          <rect x="404" y="306" width="108" height="36" rx="7" fill="#F3E3DC" stroke="#A94424" stroke-width="1.8"/>
+          <text x="458" y="329" fill="#A94424">ona gubi…</text>
+        </g>
+        <text x="312" y="253" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E5A4B">silne dopasowanie (Q · K)</text>
+        <text x="280" y="368" text-anchor="middle" font-size="13" fill="#787166">„ona” dociąga znaczenie ze słowa „pamięć” przez podobieństwo treści</text>
+      </svg>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span class="limit-note"><b>Gdzie to się kończy</b> Stała macierz pamięci ma sztywny limit pojemności; bezbłędne przypominanie wymaga pamięci rosnącej z długością tekstu.</span>
+    <span class="idx">Hopfield · Vaswani · Ramsauer</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 07: PAIR 4 - SCALE ==================== -->
+<section class="slide" data-title="Para 4: Gorzka lekcja i skala" data-notes="To była chyba najbardziej bolesna zmiana myślenia w informatyce. Przez 50 lat mądrzy ludzie pisali systemy eksperckie. Okazało się, że prosta, ogólna metoda uczenia (gradienty) + duża sieć + więcej danych bije ręczną inżynierię — a błąd spada zaskakująco przewidywalnie jak prawo fizyczne.">
+  <div class="s-head">
+    <span>Para 04 · Optymalizacja i „Gorzka lekcja”</span>
+    <span class="idx">07 / 12</span>
+  </div>
+  <div class="pair-body">
+    <div class="pair-copy">
+      <h2 class="title-md">Dlaczego ogólne uczenie wygrało z ręcznymi regułami?</h2>
+      <div class="block challenge">
+        <span class="lbl">Wyzwanie</span>
+        <p>Przez 50 lat eksperci próbowali ręcznie kodować ludzką wiedzę i wyjątki. Każdy taki system szybko trafiał w ścianę złożoności.</p>
+      </div>
+      <div class="block solution">
+        <span class="lbl">Rozwiązanie: Gradienty + Prawa skalowania</span>
+        <p>Zamiast wpisywać zasady, dajemy prostą, ogólną metodę uczenia z błędów i skalujemy <b>dane, parametry i obliczenia</b>. Jakość rośnie gładko i przewidywalnie.</p>
+        <span class="sub">Rich Sutton (<em>The Bitter Lesson</em>): na dłuższą metę metody korzystające ze skali obliczeń zawsze wygrywają.</span>
+      </div>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 560 390" role="img" aria-label="Wykres praw skalowania vs ręczne reguły">
+        <!-- axes -->
+        <line x1="76" y1="322" x2="516" y2="322" stroke="#181715" stroke-width="1.6"/>
+        <line x1="76" y1="48" x2="76" y2="322" stroke="#181715" stroke-width="1.6"/>
+        <!-- subtle grid -->
+        <g stroke="#E1DACD" stroke-width="1" stroke-dasharray="3 5">
+          <line x1="76" y1="110" x2="516" y2="110"/>
+          <line x1="76" y1="180" x2="516" y2="180"/>
+          <line x1="76" y1="250" x2="516" y2="250"/>
+          <line x1="186" y1="48" x2="186" y2="322"/>
+          <line x1="296" y1="48" x2="296" y2="322"/>
+          <line x1="406" y1="48" x2="406" y2="322"/>
+        </g>
+        <!-- Hand-crafted rules plateau -->
+        <path d="M 90 198 C 140 165, 200 156, 280 154 L 495 154" fill="none" stroke="#A94424" stroke-width="2.4" stroke-dasharray="7 5"/>
+        <text x="396" y="136" text-anchor="middle" font-size="13.5" font-weight="600" fill="#A94424">Ręczne reguły (szybki start, twardy sufit)</text>
+
+        <!-- Scaling law smooth power-law line -->
+        <path d="M 96 86 L 496 294" fill="none" stroke="#1E5A4B" stroke-width="3.2"/>
+        <circle cx="150" cy="114" r="5" fill="#1E5A4B"/>
+        <circle cx="260" cy="171" r="5.5" fill="#1E5A4B"/>
+        <circle cx="370" cy="228" r="6" fill="#1E5A4B"/>
+        <circle cx="472" cy="281" r="7" fill="#1E5A4B"/>
+        <text x="352" y="274" text-anchor="end" font-size="13.5" font-weight="700" fill="#1E5A4B">Ogólne uczenie + skala</text>
+        <text x="352" y="292" text-anchor="end" font-size="12" fill="#46423C">(przewidywalny spadek błędu)</text>
+
+        <!-- crossover callout -->
+        <circle cx="222" cy="153" r="6" fill="#F7F4EE" stroke="#181715" stroke-width="2"/>
+        <text x="222" y="124" text-anchor="middle" font-size="12" font-weight="600" fill="#181715">punkt przełomu</text>
+
+        <!-- Axis labels -->
+        <text x="296" y="356" text-anchor="middle" font-size="13" font-weight="600" fill="#46423C">Moc obliczeniowa, dane i rozmiar modelu (skala logarytmiczna →)</text>
+        <text x="30" y="185" text-anchor="middle" font-size="13" font-weight="600" fill="#46423C" transform="rotate(-90 30 185)">Błąd modelu (niżej = lepiej)</text>
+      </svg>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span class="limit-note"><b>Gdzie to się kończy</b> Skala potęgowa jest bezlitosna: każdy stały zysk kosztuje zwielokrotnienie obliczeń, a unikalnych ludzkich tekstów nie przybywa równie szybko.</span>
+    <span class="idx">Sutton · Kaplan · Chinchilla</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 08: PAIR 5 - SEARCH & VERIFICATION ==================== -->
+<section class="slide" data-title="Para 5: Przeszukiwanie i weryfikacja" data-notes="Skoro model uczy się z ludzkich tekstów, to jak może kiedykolwiek być lepszy od ludzi? Odpowiedź leży w asymetrii: dużo łatwiej SPRAWDZIĆ czy kod działa albo czy dowód jest poprawny, niż go wymyślić. Łącząc intuicję sieci z czasem na myślenie i automatycznym weryfikatorem, AI zaczyna samo odkrywać lepsze rozwiązania.">
+  <div class="s-head">
+    <span>Para 05 · Przeszukiwanie i weryfikacja</span>
+    <span class="idx">08 / 12</span>
+  </div>
+  <div class="pair-body">
+    <div class="pair-copy">
+      <h2 class="title-md">Jak AI może przewyższyć swoich ludzkich nauczycieli?</h2>
+      <div class="block challenge">
+        <span class="lbl">Wyzwanie</span>
+        <p>Samo naśladowanie ludzkich tekstów zatrzymuje model na poziomie ludzkiej średniej — nie wyjdzie poza przykłady ze zbioru.</p>
+      </div>
+      <div class="block solution">
+        <span class="lbl">Rozwiązanie: Asymetria „wymyśl ↔ sprawdź”</span>
+        <p>W matematyce, kodzie i grach <b>weryfikacja jest wielokrotnie tańsza niż znalezienie rozwiązania</b>. Gdy połączymy intuicję z przeszukiwaniem i uczeniem ze wzmocnieniem (RL), model może poprawiać się sam.</p>
+      </div>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 560 390" role="img" aria-label="Pętla generatora, przeszukiwania i weryfikatora">
+        <defs>
+          <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#181715"/>
+          </marker>
+          <marker id="arr-pine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E5A4B"/>
+          </marker>
+        </defs>
+        <!-- Generator -->
+        <rect x="34" y="138" width="144" height="96" rx="12" fill="#F7F4EE" stroke="#181715" stroke-width="1.8"/>
+        <text x="106" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#787166" letter-spacing="1">GENERATOR</text>
+        <text x="106" y="194" text-anchor="middle" font-size="18" font-family="Newsreader, Georgia, serif" fill="#181715">Intuicja AI</text>
+        <text x="106" y="216" text-anchor="middle" font-size="12.5" fill="#46423C">proponuje ścieżki</text>
+
+        <!-- Branching search paths -->
+        <path d="M 178 168 C 228 168, 240 94, 340 94" fill="none" stroke="#B5ADA0" stroke-width="1.8" stroke-dasharray="4 4"/>
+        <path d="M 178 186 L 340 186" fill="none" stroke="#1E5A4B" stroke-width="2.8" marker-end="url(#arr-pine)"/>
+        <path d="M 178 204 C 228 204, 240 278, 340 278" fill="none" stroke="#B5ADA0" stroke-width="1.8" stroke-dasharray="4 4"/>
+
+        <!-- Candidate badges -->
+        <rect x="226" y="80" width="88" height="28" rx="6" fill="#F7F4EE" stroke="#C9C0B1"/>
+        <text x="270" y="99" text-anchor="middle" font-size="12.5" fill="#787166">hipoteza 1  ✕</text>
+
+        <rect x="220" y="172" width="102" height="28" rx="6" fill="#DFECE8" stroke="#1E5A4B" stroke-width="1.5"/>
+        <text x="271" y="191" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E5A4B">hipoteza 2  ✓</text>
+
+        <rect x="226" y="264" width="88" height="28" rx="6" fill="#F7F4EE" stroke="#C9C0B1"/>
+        <text x="270" y="283" text-anchor="middle" font-size="12.5" fill="#787166">hipoteza 3  ✕</text>
+
+        <!-- Verifier -->
+        <rect x="352" y="128" width="174" height="116" rx="12" fill="#1E5A4B"/>
+        <text x="439" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#A9D4C8" letter-spacing="1">TANI WERYFIKATOR</text>
+        <text x="439" y="187" text-anchor="middle" font-size="19" font-family="Newsreader, Georgia, serif" fill="#F7F4EE">Sprawdzenie</text>
+        <text x="439" y="212" text-anchor="middle" font-size="12.5" fill="#DFECE8">kompilator · testy</text>
+        <text x="439" y="230" text-anchor="middle" font-size="12.5" fill="#DFECE8">dowód · symulator</text>
+
+        <!-- Reinforcement feedback loop -->
+        <path d="M 439 244 C 439 342, 106 342, 106 244" fill="none" stroke="#A94424" stroke-width="2.2" marker-end="url(#arr-dark)"/>
+        <rect x="192" y="314" width="176" height="28" rx="14" fill="#F3E3DC"/>
+        <text x="280" y="332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#A94424">nagroda wzmacnia intuicję</text>
+
+        <text x="280" y="42" text-anchor="middle" font-size="13" fill="#46423C">Trudno znaleźć (czas myślenia) · Łatwo zweryfikować (twardy sygnał)</text>
+      </svg>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span class="limit-note"><b>Gdzie to się kończy</b> Tam, gdzie nie ma jasnego weryfikatora (gust, strategia, otwarta nauka), model zaczyna optymalizować pozory zamiast sensu (prawo Goodharta).</span>
+    <span class="idx">AlphaZero · RL · Test-time compute</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 09: PAIR 6 - TOOLS & EXTENDED MIND ==================== -->
+<section class="slide" data-title="Para 6: Narzędzia i rozszerzony umysł" data-notes="Często słyszy się: 'dodanie kalkulatora albo Pythona to tylko proteza'. Właśnie odwrotnie! Ludzie też nie mnożą w głowie sześciocyfrowych liczb — wynaleźliśmy kartkę, algebrę i komputer. Filozofowie nazywają to Rozszerzonym Umysłem. Narzędzia oddają dokładność maszynom deterministycznym i zamykają pętlę ze światem.">
+  <div class="s-head">
+    <span>Para 06 · Narzędzia i „Rozszerzony umysł”</span>
+    <span class="idx">09 / 12</span>
+  </div>
+  <div class="pair-body">
+    <div class="pair-copy">
+      <h2 class="title-md">Jak połączyć intuicję z dokładnością i realnym światem?</h2>
+      <div class="block challenge">
+        <span class="lbl">Wyzwanie</span>
+        <p>Sieć neuronowa świetnie kojarzy, ale słabo radzi sobie z dokładnymi rachunkami, twardymi faktami i działaniem na zewnątrz.</p>
+      </div>
+      <div class="block solution">
+        <span class="lbl">Rozwiązanie: Narzędzia i sprzężenie zwrotne</span>
+        <p>Tak jak człowiek oddał dokładność pismu i kalkulatorowi, AI deleguje obliczenia i fakty do <b>kodu, baz danych i wyszukiwarek</b> — zamykając pętlę „działanie → wynik z rzeczywistości”.</p>
+      </div>
+    </div>
+    <div class="diagram-box">
+      <svg viewBox="0 0 560 390" role="img" aria-label="Pętla między intuicją sieci a narzędziami deterministycznymi">
+        <defs>
+          <marker id="arr-p2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E5A4B"/>
+          </marker>
+          <marker id="arr-t2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#A94424"/>
+          </marker>
+        </defs>
+        <!-- Left circle: Neural intuition -->
+        <circle cx="152" cy="195" r="102" fill="#F3E3DC" stroke="#A94424" stroke-width="2"/>
+        <text x="152" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#A94424" letter-spacing="1">SYSTEM SKOJARZEŃ</text>
+        <text x="152" y="186" text-anchor="middle" font-size="22" font-family="Newsreader, Georgia, serif" fill="#181715">Model AI</text>
+        <text x="152" y="214" text-anchor="middle" font-size="13.5" fill="#46423C">planowanie · język</text>
+        <text x="152" y="234" text-anchor="middle" font-size="13.5" fill="#46423C">hipotezy · synteza</text>
+
+        <!-- Right stack: Exact tools -->
+        <rect x="330" y="76" width="204" height="66" rx="10" fill="#DFECE8" stroke="#1E5A4B" stroke-width="1.6"/>
+        <text x="432" y="104" text-anchor="middle" font-size="15.5" font-weight="700" fill="#181715">Kod i obliczenia</text>
+        <text x="432" y="125" text-anchor="middle" font-size="12.5" fill="#46423C">Python · kompilator · Lean</text>
+
+        <rect x="330" y="162" width="204" height="66" rx="10" fill="#E3EAF2" stroke="#2E4766" stroke-width="1.6"/>
+        <text x="432" y="190" text-anchor="middle" font-size="15.5" font-weight="700" fill="#181715">Zewnętrzna pamięć</text>
+        <text x="432" y="211" text-anchor="middle" font-size="12.5" fill="#46423C">bazy danych · dokumenty · sieć</text>
+
+        <rect x="330" y="248" width="204" height="66" rx="10" fill="#F7F4EE" stroke="#787166" stroke-width="1.6"/>
+        <text x="432" y="276" text-anchor="middle" font-size="15.5" font-weight="700" fill="#181715">Kontakt ze światem</text>
+        <text x="432" y="297" text-anchor="middle" font-size="12.5" fill="#46423C">API · eksperyment · sensory</text>
+
+        <!-- Closed feedback arrows -->
+        <path d="M 242 146 C 276 126, 298 126, 324 138" fill="none" stroke="#A94424" stroke-width="2.2" marker-end="url(#arr-t2)"/>
+        <text x="286" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="#A94424">wywołanie</text>
+
+        <path d="M 324 252 C 298 264, 276 264, 242 244" fill="none" stroke="#1E5A4B" stroke-width="2.2" marker-end="url(#arr-p2)"/>
+        <text x="286" y="280" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E5A4B">twardy wynik</text>
+
+        <text x="280" y="366" text-anchor="middle" font-size="13" fill="#787166">Cybernetyka + Rozszerzony umysł: intuicja kieruje, narzędzia gwarantują dokładność</text>
+      </svg>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span class="limit-note"><b>Gdzie to się kończy</b> Bez zakotwiczenia w zewnętrznej rzeczywistości modele karmione własnymi wynikami wpadają w samonapędzającą się degradację.</span>
+    <span class="idx">Wiener · Clark &amp; Chalmers</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 10: THE UNIFIED MAP ==================== -->
+<section class="slide" data-title="Jak te 6 idei składa się w jeden system" data-notes="Zanim przejdziemy do granic, spójrzmy na cały organizm naraz. Z lewej strony: jak powstaje wiedza i intuicja (kompresja + geometria + skala). W środku: jak model łączy wątki tu i teraz (pamięć skojarzeniowa). Z prawej: jak zyskuje precyzję i wychodzi poza ludzi (weryfikacja + narzędzia).">
+  <div class="s-head">
+    <span>Synteza · Jeden obraz</span>
+    <span class="idx">10 / 12</span>
+  </div>
+  <div style="flex:1;display:grid;align-content:center;gap:22px;">
+    <div>
+      <h2 class="title-lg">Jak sześć przełomów tworzy <span class="accent-word">jeden system</span></h2>
+      <p class="lead" style="margin-top:8px;">Każda z tych idei rozwiązuje inne wąskie gardło — dopiero razem dają dzisiejsze możliwości AI.</p>
+    </div>
+    <div style="background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:24px 28px;">
+      <svg viewBox="0 0 1080 340" style="width:100%;height:auto;display:block;" role="img" aria-label="Mapa połączeń sześciu filarów AI">
+        <defs>
+          <marker id="arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#46423C"/>
+          </marker>
+        </defs>
+        <!-- Layer labels -->
+        <text x="165" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#787166" letter-spacing="1.2">1. BUDOWA INTUICJI (TRENING)</text>
+        <text x="540" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#787166" letter-spacing="1.2">2. ŁĄCZENIE WĄTKÓW (KONTEKST)</text>
+        <text x="915" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#787166" letter-spacing="1.2">3. PRECYZJA I ŚWIAT (DZIAŁANIE)</text>
+
+        <!-- Column 1 -->
+        <rect x="18" y="48" width="296" height="74" rx="10" fill="#F7F4EE" stroke="#C9C0B1" stroke-width="1.5"/>
+        <text x="38" y="76" font-size="11.5" font-weight="700" fill="#A94424">01 · KOMPRESJA</text>
+        <text x="38" y="102" font-size="14.5" font-weight="600" fill="#181715">Przewidywanie wymusza reguły</text>
+
+        <rect x="18" y="138" width="296" height="74" rx="10" fill="#F7F4EE" stroke="#C9C0B1" stroke-width="1.5"/>
+        <text x="38" y="166" font-size="11.5" font-weight="700" fill="#A94424">02 · GEOMETRIA</text>
+        <text x="38" y="192" font-size="14.5" font-weight="600" fill="#181715">Pojęcia jako kierunki w przestrzeni</text>
+
+        <rect x="18" y="228" width="296" height="74" rx="10" fill="#F7F4EE" stroke="#C9C0B1" stroke-width="1.5"/>
+        <text x="38" y="256" font-size="11.5" font-weight="700" fill="#A94424">04 · SKALA I GRADIENTY</text>
+        <text x="38" y="282" font-size="14.5" font-weight="600" fill="#181715">Ogólne uczenie bije ręczne reguły</text>
+
+        <!-- Arrows 1 -> 2 -->
+        <line x1="314" y1="85" x2="394" y2="148" stroke="#46423C" stroke-width="1.6" marker-end="url(#arr-s)"/>
+        <line x1="314" y1="175" x2="394" y2="175" stroke="#46423C" stroke-width="1.6" marker-end="url(#arr-s)"/>
+        <line x1="314" y1="265" x2="394" y2="202" stroke="#46423C" stroke-width="1.6" marker-end="url(#arr-s)"/>
+
+        <!-- Column 2 (Center hub) -->
+        <rect x="404" y="96" width="272" height="158" rx="14" fill="#181715"/>
+        <text x="540" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="#DC7B58" letter-spacing="1.1">03 · PAMIĘĆ SKOJARZENIOWA</text>
+        <text x="540" y="166" text-anchor="middle" font-size="24" font-family="Newsreader, Georgia, serif" fill="#F7F4EE">Hopfield → Transformer</text>
+        <text x="540" y="198" text-anchor="middle" font-size="14" fill="#C8C1B4">Przywoływanie wątków po treści</text>
+        <text x="540" y="220" text-anchor="middle" font-size="14" fill="#C8C1B4">i uczenie w locie w oknie kontekstu</text>
+
+        <!-- Arrows 2 -> 3 -->
+        <line x1="676" y1="152" x2="766" y2="112" stroke="#46423C" stroke-width="1.6" marker-end="url(#arr-s)"/>
+        <line x1="676" y1="198" x2="766" y2="236" stroke="#46423C" stroke-width="1.6" marker-end="url(#arr-s)"/>
+
+        <!-- Column 3 -->
+        <rect x="776" y="58" width="278" height="104" rx="10" fill="#DFECE8" stroke="#1E5A4B" stroke-width="1.6"/>
+        <text x="796" y="88" font-size="11.5" font-weight="700" fill="#1E5A4B">05 · PRZESZUKIWANIE + RL</text>
+        <text x="796" y="114" font-size="15.5" font-weight="600" fill="#181715">Weryfikator pozwala wyjść</text>
+        <text x="796" y="136" font-size="15.5" font-weight="600" fill="#181715">ponad ludzką średnią</text>
+
+        <rect x="776" y="186" width="278" height="104" rx="10" fill="#E3EAF2" stroke="#2E4766" stroke-width="1.6"/>
+        <text x="796" y="216" font-size="11.5" font-weight="700" fill="#2E4766">06 · NARZĘDZIA I PĘTLA</text>
+        <text x="796" y="242" font-size="15.5" font-weight="600" fill="#181715">Kod, pamięć i świat dają</text>
+        <text x="796" y="264" font-size="15.5" font-weight="600" fill="#181715">dokładność i zakotwiczenie</text>
+      </svg>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span>Żaden z elementów osobno nie wystarcza: bez skali nie ma kompresji, bez narzędzi nie ma precyzji, bez weryfikatora nie ma postępu ponad dane.</span>
+    <span class="idx">Architektura idei</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 11: WHAT IS STILL MISSING ==================== -->
+<section class="slide" data-title="Czego jeszcze brakuje?" data-notes="Uczciwa prezentacja o AI zawsze pokazuje też białe plamy na mapie. To nie są drobne błędy do załatania w kolejnej wersji — to trzy otwarte problemy naukowe, nad którymi dziś toczy się główna walka badawcza.">
+  <div class="s-head">
+    <span>Otwarta granica · Filar 07</span>
+    <span class="idx">11 / 12</span>
+  </div>
+  <div style="flex:1;display:grid;align-content:center;gap:28px;">
+    <div>
+      <h2 class="title-lg">Czego wciąż <span class="accent-word">brakuje</span> dzisiejszemu AI?</h2>
+      <p class="lead" style="margin-top:10px;">Trzy fundamentalne różnice między dzisiejszymi modelami a elastyczną inteligencją biologiczną.</p>
+    </div>
+    <div class="cols-3">
+      <div class="col-card">
+        <span class="num">GRANICA 01</span>
+        <h3>Ciągłe uczenie</h3>
+        <p>Człowiek uczy się z jednego doświadczenia i pamięta je latami, nie kasując starych umiejętności. Dzisiejsze modele mają sztywny podział na zamrożony trening i chwilowy kontekst.</p>
+        <div class="ex"><b>Dylemat stabilności i plastyczności:</b> jak zmieniać wagi w locie bez „katastrofalnego zapominania”?</div>
+      </div>
+      <div class="col-card">
+        <span class="num">GRANICA 02</span>
+        <h3>Prawdziwa przyczynowość</h3>
+        <p>Modele świetnie rozpoznają statystyczne współwystępowanie, ale znacznie słabiej rozumieją skutki celowej interwencji w nowym, nieopisanym środowisku.</p>
+        <div class="ex"><b>Drabina przyczynowości:</b> obserwacja ≠ interwencja ≠ pytanie „co by było, gdyby…”.</div>
+      </div>
+      <div class="col-card">
+        <span class="num">GRANICA 03</span>
+        <h3>Wydajna abstrakcja</h3>
+        <p>Wysoka biegłość w znanych schematach to jeszcze nie inteligencja ogólna. Prawdziwym testem jest szybkość opanowania zupełnie nowej zasady z kilku przykładów.</p>
+        <div class="ex"><b>Umiejętność vs inteligencja:</b> ile nowych danych potrzeba, gdy reguły gry nagle się zmienią?</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">
+    <span>To właśnie na tych trzech granicach rozstrzygnie się kolejna dekada badań nad AI.</span>
+    <span class="idx">Grossberg · Pearl · Chollet</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 12: CLOSING ==================== -->
+<section class="slide dark" data-title="Podsumowanie" data-notes="Zamknij wracając dokładnie do początku. Zostaw jedno czytelne zdanie i otwórz przestrzeń na pytania słuchaczy.">
+  <div class="s-head">
+    <span>Podsumowanie</span>
+    <span class="idx">12 / 12</span>
+  </div>
+  <div class="chapter-body">
+    <div class="kicker">Jedno zdanie do zapamiętania</div>
+    <p class="chapter-quote">Książki przechowały to, co wiemy. Komputery zautomatyzowały sztywne reguły. AI zamienia dorobek ludzkości w <span class="accent-word">aktywną intuicję</span> — a weryfikacja i narzędzia łączą ją z rzeczywistością.</p>
+    <p class="lead" style="margin-top:8px;">Rozumienie AI nie zaczyna się od nazw najnowszych modeli, lecz od tych kilku prostych, ponadczasowych pytań o pamięć, kompresję, weryfikację i działanie.</p>
+  </div>
+  <div class="s-foot">
+    <span>Dziękuję — czas na pytania i dyskusję</span>
+    <span class="idx">Koniec prezentacji</span>
+  </div>
+</section>
+
+</div>
+</div>
+
+<!-- Speaker notes drawer -->
+<aside class="notes-panel" id="notes" aria-live="polite">
+  <div class="nt-head">Notatki prelegenta</div>
+  <p id="notes-body"></p>
+</aside>
+
+<!-- Overview grid -->
+<div class="grid-overlay" id="grid">
+  <div class="grid-items" id="grid-items"></div>
+</div>
+
+<!-- Minimal presenter bar -->
+<div class="hud">
+  <div class="hud-group">
+    <button type="button" id="prev" title="Poprzedni slajd (←)">←</button>
+    <span class="counter" id="counter">01 / 12</span>
+    <button type="button" id="next" title="Następny slajd (→)">→</button>
+  </div>
+  <div class="hud-group">
+    <span class="hint">← → nawigacja · N notatki · G siatka · F pełny ekran · Ctrl+P PDF</span>
+    <button type="button" id="btn-notes">Notatki (N)</button>
+    <button type="button" id="btn-grid">Siatka (G)</button>
+    <button type="button" id="btn-fs">Pełny ekran (F)</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  const stage = document.getElementById("stage");
+  const viewport = document.getElementById("viewport");
+  const counter = document.getElementById("counter");
+  const notesPanel = document.getElementById("notes");
+  const notesBody = document.getElementById("notes-body");
+  const btnNotes = document.getElementById("btn-notes");
+  const grid = document.getElementById("grid");
+  const gridItems = document.getElementById("grid-items");
+  const btnGrid = document.getElementById("btn-grid");
+
+  let cur = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.replace("#", ""), 10) || 1) - 1));
+
+  function fit() {
+    const r = viewport.getBoundingClientRect();
+    const s = Math.min((r.width - 28) / 1280, (r.height - 24) / 720);
+    stage.style.transform = `scale(${Math.max(0.2, s)})`;
+  }
+
+  function renderGrid() {
+    gridItems.innerHTML = slides.map((el, i) =>
+      `<button type="button" class="grid-item${i === cur ? " cur" : ""}" data-i="${i}">` +
+      `<span>${String(i + 1).padStart(2, "0")} / ${slides.length}</span>` +
+      `<b>${el.dataset.title || `Slajd ${i + 1}`}</b></button>`
+    ).join("");
+    gridItems.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      go(+b.dataset.i);
+      toggleGrid(false);
+    }));
+  }
+
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle("active", idx === cur));
+    counter.textContent = `${String(cur + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+    notesBody.textContent = slides[cur].dataset.notes || "";
+    history.replaceState(null, "", `#${cur + 1}`);
+    if (grid.classList.contains("open")) renderGrid();
+  }
+
+  function toggleNotes(force) {
+    const on = force !== undefined ? force : !notesPanel.classList.contains("open");
+    notesPanel.classList.toggle("open", on);
+    btnNotes.classList.toggle("on", on);
+  }
+  function toggleGrid(force) {
+    const on = force !== undefined ? force : !grid.classList.contains("open");
+    grid.classList.toggle("open", on);
+    btnGrid.classList.toggle("on", on);
+    if (on) renderGrid();
+  }
+  function toggleFs() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  document.getElementById("prev").addEventListener("click", () => go(cur - 1));
+  document.getElementById("next").addEventListener("click", () => go(cur + 1));
+  btnNotes.addEventListener("click", () => toggleNotes());
+  btnGrid.addEventListener("click", () => toggleGrid());
+  document.getElementById("btn-fs").addEventListener("click", toggleFs);
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(slides.length - 1);
+    else if (e.key.toLowerCase() === "n") toggleNotes();
+    else if (e.key.toLowerCase() === "g") toggleGrid();
+    else if (e.key.toLowerCase() === "f") toggleFs();
+    else if (e.key === "Escape") { toggleGrid(false); toggleNotes(false); }
+  });
+
+  window.addEventListener("resize", fit);
+  fit();
+  go(cur);
+})();
+</script>
+</body>
+</html>

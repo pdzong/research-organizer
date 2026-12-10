@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Associative memory: where the ideas come from",
+    "output": "diagrams/associative-memory-lineage.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "default": {
+          "label": "Idea carried forward"
+        },
+        "dashed": {
+          "label": "Later shown to be a special case"
+        }
+      }
+    },
+    "animation": "none"
+  },
+  "stages": [
+    {
+      "label": "Classic rules, 1949–60"
+    },
+    {
+      "label": "Physics and fast weights, 1982–92"
+    },
+    {
+      "label": "Deep-learning era, 2016–21"
+    },
+    {
+      "label": "Current work, 2025–26"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "hebb",
+      "type": "backend",
+      "stage": 0,
+      "row": 0,
+      "label": "Hebb's rule",
+      "sublabel": "1949",
+      "tag": "outer-product write",
+      "explanation": "Strengthen links between units that fire together. Writing the outer product of a value and a key into a matrix is this rule."
+    },
+    {
+      "id": "lms",
+      "type": "backend",
+      "stage": 0,
+      "row": 1,
+      "label": "Widrow–Hoff LMS",
+      "sublabel": "1960",
+      "tag": "error-driven write",
+      "explanation": "The adaptive-filtering rule that the delta rule re-uses: write only the difference between what is stored and the new value."
+    },
+    {
+      "id": "kalman",
+      "type": "security",
+      "stage": 0,
+      "row": 4,
+      "label": "Kalman filter",
+      "sublabel": "1960",
+      "tag": "running covariance",
+      "explanation": "A running covariance tells the filter which directions are already pinned down. The same intuition transfers to memory writes."
+    },
+    {
+      "id": "fwp",
+      "type": "backend",
+      "stage": 1,
+      "row": 0,
+      "label": "Fast weights",
+      "sublabel": "early 1990s",
+      "explanation": "A slow network writes outer products into a fast weight matrix that another network then reads."
+    },
+    {
+      "id": "hopfield",
+      "type": "cloud",
+      "stage": 1,
+      "row": 2,
+      "label": "Hopfield network",
+      "sublabel": "1982; capacity 1985",
+      "tag": "energy minima",
+      "explanation": "Hopfield (1982) mapped memory to energy minima of an Ising-like spin system. Amit et al. (1985) derived capacity with spin-glass theory. Intuitions that transfer: basins of attraction, metastable states, crosstalk as noise."
+    },
+    {
+      "id": "linattn",
+      "type": "frontend",
+      "stage": 2,
+      "row": 0,
+      "label": "Linear attention",
+      "sublabel": "Schlag et al. 2021",
+      "explanation": "Linear attention is a fast weight programmer; replacing the additive write with the delta rule reduces interference (arXiv:2102.11174)."
+    },
+    {
+      "id": "dam",
+      "type": "cloud",
+      "stage": 2,
+      "row": 2,
+      "label": "Dense memory",
+      "sublabel": "Krotov, Hopfield 2016",
+      "explanation": "A duality between dense associative memories and one-hidden-layer feedforward networks (arXiv:1606.01164)."
+    },
+    {
+      "id": "ffn",
+      "type": "frontend",
+      "stage": 2,
+      "row": 3,
+      "label": "FFN as memory",
+      "sublabel": "Geva et al. 2020",
+      "explanation": "A transformer's feed-forward layers act as key-value memories: parametric memory, written during training, not in context (arXiv:2012.14913)."
+    },
+    {
+      "id": "ttr",
+      "type": "security",
+      "stage": 3,
+      "row": 0,
+      "label": "Test-time regr.",
+      "sublabel": "Wang et al. 2025",
+      "explanation": "Storing as a regression problem solved during inference. Linear attention, SSMs, fast-weight programmers, online learners and softmax attention are special cases of three design choices (arXiv:2501.12352)."
+    },
+    {
+      "id": "kra",
+      "type": "security",
+      "stage": 3,
+      "row": 4,
+      "label": "KRA",
+      "sublabel": "least squares, 2026",
+      "explanation": "Recursive least squares; with a learned decay it is a Kalman filter. Its output equals kernel ridge regression over the prefix [proven] (arXiv:2611.23896, Proposition 2)."
+    },
+    {
+      "id": "tropical",
+      "type": "messagebus",
+      "stage": 3,
+      "row": 2,
+      "label": "Tropical limit",
+      "sublabel": "zero temperature, 2026",
+      "explanation": "The zero-temperature limit of log-sum-exp is Maslov's dequantisation: sums become maxima, products become sums. This is the algebra of hard attention (arXiv:2611.11937)."
+    }
+  ],
+  "flows": [
+    {
+      "id": "hebb-fwp",
+      "from": "hebb",
+      "to": "fwp",
+      "label": "outer products"
+    },
+    {
+      "id": "fwp-linattn",
+      "from": "fwp",
+      "to": "linattn",
+      "label": "same algebra"
+    },
+    {
+      "id": "lms-linattn",
+      "from": "lms",
+      "to": "linattn",
+      "label": "delta rule"
+    },
+    {
+      "id": "linattn-ttr",
+      "from": "linattn",
+      "to": "ttr",
+      "label": "special case",
+      "variant": "dashed"
+    },
+    {
+      "id": "hopfield-dam",
+      "from": "hopfield",
+      "to": "dam",
+      "label": "energy view"
+    },
+    {
+      "id": "dam-ffn",
+      "from": "dam",
+      "to": "ffn",
+      "label": "FFN duality"
+    },
+    {
+      "id": "kalman-kra",
+      "from": "kalman",
+      "to": "kra",
+      "label": "learned decay"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Intuitions that transfer",
+      "items": [
+        "Energy landscapes and basins of attraction",
+        "Crosstalk as a signal-to-noise problem",
+        "Storing as regression solved during inference"
+      ]
+    }
+  ]
+}
