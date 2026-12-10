@@ -295,6 +295,56 @@ def parse_radar(path: Path) -> dict:
     return {"id": path.stem, "title": title, "md": text, "cites": cited_ids(text)}
 
 
+def parse_foundations() -> dict | None:
+    path = VAULT / "FOUNDATIONS.md"
+    if not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8")
+    title = next((l[2:].strip() for l in text.splitlines() if l.startswith("# ")), "Foundations")
+    pillars = []
+    cur = None
+    for line in text.splitlines():
+        m = re.match(r"^###\s+(\d+)\.\s+(.+?)\s*$", line)
+        if m:
+            cur = {"num": int(m.group(1)), "title": m.group(2), "subtitle": "", "cards": []}
+            pillars.append(cur)
+        elif line.startswith("## "):
+            cur = None
+        elif cur is not None:
+            if not cur["subtitle"] and line.startswith("*") and line.endswith("*") and len(line) > 2:
+                cur["subtitle"] = line.strip("*")
+            for cm in re.finditer(r"\]\((?:cards/)?([a-z0-9-]+)\.md\)", line):
+                slug = cm.group(1)
+                if slug not in cur["cards"]:
+                    cur["cards"].append(slug)
+    return {"title": title, "md": text, "pillars": pillars, "cites": cited_ids(text)}
+
+
+def copy_decks() -> list[dict]:
+    """Copy standalone presentation decks from exploration/decks/ into site/decks/."""
+    decks_dir = VAULT / "decks"
+    if not decks_dir.exists():
+        return []
+    out = SITE / "decks"
+    out.mkdir(parents=True, exist_ok=True)
+    decks = []
+    for src in sorted(decks_dir.glob("*.html")):
+        data = src.read_text(encoding="utf-8")
+        (out / src.name).write_text(data, encoding="utf-8")
+        tm = re.search(r"<title>(.*?)</title>", data, re.S | re.I)
+        title = tm.group(1).strip() if tm else src.stem
+        pdf = src.with_suffix(".pdf")
+        if pdf.exists():
+            (out / pdf.name).write_bytes(pdf.read_bytes())
+        decks.append({
+            "slug": src.stem,
+            "title": title,
+            "href": f"decks/{src.name}",
+            "pdf": f"decks/{pdf.name}" if pdf.exists() else "",
+        })
+    return decks
+
+
 def git_meta() -> dict:
     def run(*args: str) -> str:
         try:
@@ -374,9 +424,11 @@ def main() -> None:
     notes = {n["id"]: n["md"] for n in radar_notes}
     for r in radars:
         r["note"] = notes.get(r["id"], "")
+    foundations = parse_foundations()
 
     all_ids = list(dict.fromkeys([i for c in cards for i in c["cites"]] +
-                                 [i for r in radars for i in r["cites"]]))
+                                 [i for r in radars for i in r["cites"]] +
+                                 (foundations["cites"] if foundations else [])))
     cache = load_cache()
     missing = [i for i in all_ids if i not in cache]
     if missing and "--offline" not in sys.argv:
@@ -393,6 +445,8 @@ def main() -> None:
                            for s in c.get("sources", []) if s["id"] == pid}
         papers[pid] = entry
 
+    SITE.mkdir(exist_ok=True)
+    decks = copy_decks()
     data = {
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         **git_meta(),
@@ -400,9 +454,10 @@ def main() -> None:
         "radars": radars,
         "papers": papers,
         "conceptMap": concept_map(cards),
+        "foundations": foundations,
+        "decks": decks,
     }
 
-    SITE.mkdir(exist_ok=True)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     (SITE / "vault-data.js").write_text(f"window.VAULT = {payload};\n", encoding="utf-8")
 

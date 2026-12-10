@@ -396,6 +396,34 @@ details.more > summary::-webkit-details-marker { display: none; }
 mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
 .empty-state { padding: 28px 4px; color: var(--muted); }
 
+/* Foundations compass */
+.pillar-grid { display: grid; border-top: 1px solid var(--line); }
+.pillar-row {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline;
+  padding: 13px 4px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.pillar-row:hover .pname { color: var(--accent); }
+.pillar-row .pnum { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.pillar-row .pname { font-weight: 600; font-size: 15.5px; color: var(--ink); }
+.pillar-row .psub { font-family: var(--font-read); font-size: 14.5px; color: var(--ink-2); margin-top: 2px; }
+.pillar-row .pcov { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+.pillar-badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--sunken); color: var(--muted); white-space: nowrap; }
+.pillar-badge.strong { background: var(--accent-soft); color: var(--accent); }
+.pillar-badge.partial { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); }
+.deck-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  padding: 16px 20px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+}
+.deck-banner b { font-size: 15.5px; display: block; }
+.deck-banner span { font-size: 13.5px; color: var(--muted); }
+.deck-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.deck-actions a {
+  text-decoration: none; font-size: 13.5px; font-weight: 600; padding: 7px 13px; border-radius: 7px;
+  background: var(--accent); color: var(--surface);
+}
+.deck-actions a.sec { background: var(--sunken); color: var(--ink); }
+@media (max-width: 720px) { .pillar-row { grid-template-columns: 28px minmax(0, 1fr); } .pillar-row .pcov { grid-column: 2; justify-content: flex-start; margin-top: 4px; } }
+
 /* Frontier chart */
 .chart { background: var(--surface); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; margin: 0 0 1em; font-family: var(--font-ui); display: grid; gap: 8px; }
 .chart h4 { font-size: 14.5px; font-weight: 600; margin: 0; }
@@ -420,6 +448,7 @@ footer.site { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: 
     <label class="search"><span hidden>Search the vault</span><input id="q" type="search" placeholder="Search cards, papers, radar" autocomplete="off"></label>
     <nav class="nav" aria-label="Views">
       <a href="#home" data-nav="home"><svg viewBox="0 0 16 16"><circle cx="4" cy="4" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="7" cy="12" r="2"/><path d="M5.7 4.4l4.4.4M5 5.6l1.4 4.6M10.8 6.6l-2.6 3.8"/></svg>Overview</a>
+      <a href="#foundations" data-nav="foundations" id="nav-foundations"><svg viewBox="0 0 16 16"><path d="M2.5 5.5L8 2.5l5.5 3M3.5 13h9M5 6.5v5.5M8 6.5v5.5M11 6.5v5.5"/></svg>Foundations<span class="count" id="n-f"></span></a>
       <a href="#questions" data-nav="questions"><svg viewBox="0 0 16 16"><path d="M5.5 6a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1V10"/><circle cx="8" cy="12.6" r=".4"/></svg>Open questions<span class="count" id="n-q"></span></a>
       <a href="#papers" data-nav="papers"><svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9H4z"/><path d="M10 2v3h3M6 8h5M6 10.5h5"/></svg>Papers<span class="count" id="n-p"></span></a>
       <a href="#radar" data-nav="radar"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><path d="M8 8l4-4"/></svg>Radar</a>
@@ -496,6 +525,7 @@ function rewriteHref(href) {
   m = href.match(/(?:^|\/)([a-z0-9-]+)\.md$/);
   if (m && bySlug[m[1]]) return "#card-" + m[1];
   if (/INDEX\.md$/.test(href)) return "#home";
+  if (/FOUNDATIONS\.md$/.test(href)) return "#foundations";
   return null;
 }
 // arXiv ids, DOIs and GitHub repos in plain text become links.
@@ -701,6 +731,9 @@ function renderRail() {
   }).join("");
   document.getElementById("n-q").textContent = openCount;
   document.getElementById("n-p").textContent = Object.keys(P).length;
+  const nf = document.getElementById("n-f");
+  if (V.foundations && nf) nf.textContent = (V.foundations.pillars || []).length || "";
+  else if (!V.foundations) { const a = document.getElementById("nav-foundations"); if (a) a.hidden = true; }
   document.getElementById("rail-foot").innerHTML = `Built ${esc(V.built || "")}${V.commit ? ` from <span class="mono">${esc(V.commit)}</span>` : ""}.<br>Source: Markdown cards in <code>exploration/cards</code>.`;
 }
 function setCurrent(nav, slug) {
@@ -999,6 +1032,35 @@ function viewPapers() {
   draw();
 }
 
+function viewFoundations() {
+  if (!V.foundations) return viewMissing();
+  setCurrent("foundations");
+  const f = V.foundations, pillars = f.pillars || [], decks = V.decks || [];
+  const deckHtml = decks.map(d => `<div class="deck-banner"><div><b>${esc(d.title)}</b><span>Standalone Polish presentation deck (interactive HTML${d.pdf ? " + 16:9 PDF" : ""})</span></div>` +
+    `<div class="deck-actions"><a href="${esc(d.href)}" target="_blank" rel="noopener">Open slides ↗</a>${d.pdf ? `<a class="sec" href="${esc(d.pdf)}" target="_blank" rel="noopener">PDF ↗</a>` : ""}</div></div>`).join("");
+  const compass = pillars.length ? `<section id="compass-sec"><div class="section-title"><h2>Study compass</h2><span class="eyebrow">click a pillar to jump down</span></div><div class="pillar-grid" id="pgrid">${pillars.map(p => {
+    const live = (p.cards || []).filter(s => bySlug[s]);
+    const cls = live.length >= 4 ? "strong" : live.length ? "partial" : "";
+    const lbl = live.length ? `${live.length} card${live.length === 1 ? "" : "s"} in vault` : "Not mapped yet";
+    return `<div class="pillar-row" data-pnum="${p.num}" role="button" tabindex="0"><span class="pnum">0${p.num}</span><div><div class="pname">${mdInline(p.title)}</div>${p.subtitle ? `<div class="psub">${mdInline(p.subtitle)}</div>` : ""}</div><div class="pcov"><span class="pillar-badge ${cls}">${lbl}</span></div></div>`;
+  }).join("")}</div></section>` : "";
+  main.innerHTML = `<div class="page"><article class="content"><nav class="crumbs"><a href="#home">Overview</a> / Foundations</nav>${deckHtml}${compass}<div id="fd"></div>${footer()}</article><nav class="toc" id="toc" aria-label="On this page"></nav></div>`;
+  const doc = prose(f.md, "prose wide");
+  document.getElementById("fd").appendChild(doc);
+  const heads = [...doc.querySelectorAll("h2, h3")];
+  const entries = [...(pillars.length ? [{ label: "Study compass", el: document.getElementById("compass-sec"), go: () => scrollTo(document.getElementById("compass-sec")) }] : []),
+    ...heads.map(h => ({ label: h.textContent, el: h, go: () => scrollTo(h) }))];
+  buildToc(document.getElementById("toc"), entries);
+  main.querySelectorAll(".pillar-row").forEach(row => {
+    const go = () => {
+      const target = heads.find(h => h.tagName === "H3" && h.textContent.trim().startsWith(`${row.dataset.pnum}.`));
+      if (target) scrollTo(target);
+    };
+    row.addEventListener("click", go);
+    row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+}
+
 function viewRadarList() {
   setCurrent("radar");
   main.innerHTML = `<div class="page single"><div class="content"><section class="hero"><span class="eyebrow">Weekly scans</span><h1>Radar reports</h1>
@@ -1027,6 +1089,7 @@ V.cards.forEach(c => {
   (c.shelf || []).forEach(e => INDEX.push({ href: `#card-${c.slug}`, where: `${shortName(c.slug)} · ${e.kind === "superseded" ? "superseded" : "archived"}`, text: plain(e.title + " " + e.md) }));
 });
 V.radars.forEach(r => INDEX.push({ href: `#radar-${r.id}`, where: `radar ${r.id}`, text: plain(r.md) }));
+if (V.foundations) INDEX.push({ href: "#foundations", where: "foundations · big picture", text: plain(V.foundations.md) });
 Object.entries(P).forEach(([id, p]) => p.found && INDEX.push({ href: `https://arxiv.org/abs/${id}`, paper: id, where: `paper · ${p.year} · ${id}`, text: `${p.title}. ${(p.authors || []).join(", ")}` }));
 function viewSearch(q) {
   setCurrent(null);
@@ -1046,6 +1109,7 @@ function route() {
   tip.hidden = true; pop.hidden = true; setMenu(false);
   const h = decodeURIComponent(location.hash.slice(1)) || "home";
   if (h.startsWith("card-")) viewCard(h.slice(5));
+  else if (h === "foundations") viewFoundations();
   else if (h === "questions") viewQuestions();
   else if (h === "papers") viewPapers();
   else if (h === "radar") viewRadarList();
