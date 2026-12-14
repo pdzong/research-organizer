@@ -97,6 +97,10 @@ an Undermind deep search, and batch Emergent Mind calls.
   questions collected from the cards. Keep it updated whenever a card changes.
 - `radar/YYYY-Www.md`: weekly radar reports (ISO week, for example
   `2026-W47.md`).
+- `conferences/<name>-<year>.md`: one filtered guide per conference, from
+  `templates/conference.md`: at most 40 tagged papers with a quoted claim
+  line each, the invited talks, and the reception sources. A filter, not a
+  summary. The viewer shows them under Conferences.
 - `viewer/`: the reading view. `py viewer/build.py` parses the cards, INDEX
   and radar into `viewer/site/` (generated, not committed). Publish
   `viewer/site/index.html` with `vault-data.js` and every file in
@@ -126,6 +130,7 @@ The skills in `.claude/skills/` implement these:
   section more deeply.
 - `/radar`: weekly check of new papers against every card's open questions.
 - `/connect <card A> <card B>`: look for real links between two concepts.
+- `/conference <name year>`: build or update a conference guide.
 - `/curate <card|all>`: propose a clean-up against the card's core ideas and
   the strength of its evidence; apply only what the user approves.
 

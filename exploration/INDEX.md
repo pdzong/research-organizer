@@ -182,3 +182,14 @@ The `/radar` skill checks new papers against this list.
   to shape, residual scale and optimizer, not weight reuse. Linear attention
   and DeltaNet hold about `S/32` random-key pairs; zero-vector messages match
   real ones in training-free latent multi-agent exchange.
+
+## Conferences
+
+Filtered guides, not summaries: at most 40 tagged papers each, plus the
+invited talks and reception sources. Built with `/conference`.
+
+- [NeurIPS 2026](conferences/neurips-2026.md) (Sydney, Paris, Atlanta;
+  Dec 6–13): 40 papers, 13 talks. Touches 9 cards: looped transformers
+  (3 papers), latent reasoning (2), state space models (2), and one each for
+  attention efficiency, associative memory, mixture of experts, multi-agent
+  communication, test-time training and vision encoder.

@@ -295,6 +295,53 @@ def parse_radar(path: Path) -> dict:
     return {"id": path.stem, "title": title, "md": text, "cites": cited_ids(text)}
 
 
+CONF_FIELDS = ("Conference", "Year", "Dates", "Sites", "Status", "Last updated")
+CONF_ITEM_FIELD = re.compile(r"^- ([A-Z][A-Za-z ]+):\s*(.*)$")
+LIST_FIELDS = {"signals", "topics", "cards"}
+
+
+def parse_conference(path: Path) -> dict:
+    """A conference guide: header fields, free sections, and tagged H3 items
+    under ## Picks and ## Talks (see templates/conference.md)."""
+    text = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.S)
+    lines = text.splitlines()
+    title = next((l[2:].strip() for l in lines if l.startswith("# ")), path.stem)
+    header_end = next((i for i, l in enumerate(lines) if l.startswith("## ")), len(lines))
+    header = "\n".join(lines[:header_end])
+    conf = {"id": path.stem, "title": title, "sections": [], "items": [], "log": []}
+    for field in CONF_FIELDS:
+        m = re.search(rf"^{field}:\s*(.+?)\s*$", header, re.M)
+        conf[field.lower().replace(" ", "_")] = m.group(1) if m else ""
+    for heading, body in split_h2(lines[header_end:]):
+        group = heading.lower()
+        if group in ("picks", "talks"):
+            item = None
+            for line in body:
+                h3 = re.match(r"^###\s+(.+?)\s*$", line)
+                if h3:
+                    item = {"title": h3.group(1), "group": group[:-1]}
+                    conf["items"].append(item)
+                    continue
+                m = CONF_ITEM_FIELD.match(line)
+                if item is not None and m:
+                    key, val = m.group(1).strip().lower().replace(" ", "_"), m.group(2).strip()
+                    if key in LIST_FIELDS:
+                        item[key] = [v.strip() for v in val.split(",") if v.strip() and v.strip() != "none"]
+                    else:
+                        item[key] = val
+            for item in conf["items"]:
+                item["cites"] = cited_ids(item.get("link", ""))
+        elif group == "log":
+            for m, entry in parse_items(body, LOG_ITEM):
+                conf["log"].append({"date": m.group(1), "md": entry.strip()})
+        else:
+            md = "\n".join(body).strip("\n")
+            if md.strip():
+                conf["sections"].append({"heading": heading, "md": md})
+    conf["cites"] = list(dict.fromkeys(i for it in conf["items"] for i in it["cites"]))
+    return conf
+
+
 def parse_foundations() -> dict | None:
     path = VAULT / "FOUNDATIONS.md"
     if not path.exists():
@@ -425,10 +472,20 @@ def main() -> None:
     for r in radars:
         r["note"] = notes.get(r["id"], "")
     foundations = parse_foundations()
+    conf_dir = VAULT / "conferences"
+    conferences = sorted((parse_conference(p) for p in conf_dir.glob("*.md")) if conf_dir.exists() else [],
+                         key=lambda c: c["dates"], reverse=True)
+    slugs = {c["slug"] for c in cards}
+    for conf in conferences:
+        for item in conf["items"]:
+            for s in item.get("cards", []):
+                if s not in slugs:
+                    print(f"warning: conferences/{conf['id']}.md: unknown card {s!r} in {item['title'][:50]!r}")
 
     all_ids = list(dict.fromkeys([i for c in cards for i in c["cites"]] +
                                  [i for r in radars for i in r["cites"]] +
-                                 (foundations["cites"] if foundations else [])))
+                                 (foundations["cites"] if foundations else []) +
+                                 [i for c in conferences for i in c["cites"]]))
     cache = load_cache()
     missing = [i for i in all_ids if i not in cache]
     if missing and "--offline" not in sys.argv:
@@ -441,6 +498,7 @@ def main() -> None:
         entry = dict(cache.get(pid, {"found": None}))
         entry["cards"] = [c["slug"] for c in cards if pid in c["cites"]]
         entry["radars"] = [r["id"] for r in radars if pid in r["cites"]]
+        entry["confs"] = [c["id"] for c in conferences if pid in c["cites"]]
         entry["checks"] = {c["slug"]: s["verified"] for c in cards
                            for s in c.get("sources", []) if s["id"] == pid}
         papers[pid] = entry
@@ -456,6 +514,7 @@ def main() -> None:
         "conceptMap": concept_map(cards),
         "foundations": foundations,
         "decks": decks,
+        "conferences": conferences,
     }
 
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
@@ -471,7 +530,7 @@ def main() -> None:
 
     n_open = sum(1 for c in cards for q in c["open"] if not q["done"])
     print(f"Built {len(cards)} cards, {n_open} open questions, {len(radars)} radar reports, "
-          f"{n_diagrams} diagrams -> {SITE.relative_to(VAULT)}")
+          f"{len(conferences)} conferences, {n_diagrams} diagrams -> {SITE.relative_to(VAULT)}")
 
 
 if __name__ == "__main__":

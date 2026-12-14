@@ -424,6 +424,40 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; paddi
 .deck-actions a.sec { background: var(--sunken); color: var(--ink); }
 @media (max-width: 720px) { .pillar-row { grid-template-columns: 28px minmax(0, 1fr); } .pillar-row .pcov { grid-column: 2; justify-content: flex-start; margin-top: 4px; } }
 
+/* Conferences */
+.conf-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--muted); }
+.conf-facts b { color: var(--ink); font-weight: 600; }
+.sig-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.sig-legend button { text-align: left; border: 0; cursor: pointer; font: inherit; padding: 10px 12px; border-radius: var(--radius); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); display: grid; gap: 2px; }
+.sig-legend button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+.sig-legend b { font-size: 14px; } .sig-legend span { font-size: 12.5px; color: var(--muted); }
+.sig-legend .n { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
+.topic-bars { display: grid; gap: 5px; }
+.topic-bar { display: grid; grid-template-columns: 130px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-size: 13px; border: 0; background: none; padding: 2px 0; cursor: pointer; color: var(--ink-2); text-align: left; font-family: inherit; }
+.topic-bar i { display: block; height: 8px; border-radius: 4px; background: var(--accent-soft); }
+.topic-bar i span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.topic-bar[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+.topic-bar .c { font-family: var(--font-mono); text-align: right; color: var(--muted); }
+.conf-item { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 12px; padding: 14px 2px; border-bottom: 1px solid var(--line); }
+.conf-item .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.conf-item .body { display: grid; gap: 5px; min-width: 0; }
+.conf-item .t { font-size: 15.5px; line-height: 1.35; font-weight: 600; }
+.conf-item .t a { color: var(--ink); text-decoration: none; } .conf-item .t a:hover { color: var(--accent); }
+.conf-item .a { font-size: 13px; color: var(--muted); }
+.conf-item .claim { font-family: var(--font-read); font-size: 14.5px; color: var(--ink-2); margin: 0; }
+.conf-item .tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; }
+.sig { padding: 2px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.sig.rec { background: var(--accent-soft); color: var(--accent); }
+.sig.att { background: color-mix(in srgb, var(--ev-emp) 16%, transparent); color: var(--ev-emp); }
+.sig.echo { background: color-mix(in srgb, var(--ev-int) 16%, transparent); color: var(--ev-int); }
+.sig.vault { background: color-mix(in srgb, var(--ev-spec) 16%, transparent); color: var(--ev-spec); }
+.sig.talk { background: var(--sunken); color: var(--ink-2); }
+.topic { color: var(--muted); } .topic::before { content: "#"; }
+.unver { color: var(--ev-spec); font-weight: 600; }
+.trend-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.trend-table th, .trend-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.trend-table td.num { font-family: var(--font-mono); text-align: right; }
+
 /* Frontier chart */
 .chart { background: var(--surface); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; margin: 0 0 1em; font-family: var(--font-ui); display: grid; gap: 8px; }
 .chart h4 { font-size: 14.5px; font-weight: 600; margin: 0; }
@@ -452,6 +486,7 @@ footer.site { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: 
       <a href="#questions" data-nav="questions"><svg viewBox="0 0 16 16"><path d="M5.5 6a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1V10"/><circle cx="8" cy="12.6" r=".4"/></svg>Open questions<span class="count" id="n-q"></span></a>
       <a href="#papers" data-nav="papers"><svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9H4z"/><path d="M10 2v3h3M6 8h5M6 10.5h5"/></svg>Papers<span class="count" id="n-p"></span></a>
       <a href="#radar" data-nav="radar"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><path d="M8 8l4-4"/></svg>Radar</a>
+      <a href="#conferences" data-nav="conferences" id="nav-conf"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>Conferences<span class="count" id="n-c"></span></a>
     </nav>
     <div class="rail-cards" id="rail-cards"></div>
     <div class="rail-foot" id="rail-foot"></div>
@@ -609,10 +644,13 @@ function moveTip(e) {
 }
 
 /* ---------- paper popover ---------- */
+const CONFS = V.conferences || [];
+const confName = id => (CONFS.find(c => c.id === id) || {}).title || id;
 const authorsShort = a => !a || !a.length ? "" : a.length <= 3 ? a.join(", ") : `${a.slice(0, 3).join(", ")} and ${a.length - 3} more`;
 function popHtml(id) {
   const p = P[id] || {};
-  const used = [...(p.cards || []).map(s => `<a href="#card-${s}">${esc(shortName(s))}</a>`), ...(p.radars || []).map(r => `<a href="#radar-${r}">radar ${esc(r)}</a>`)];
+  const used = [...(p.cards || []).map(s => `<a href="#card-${s}">${esc(shortName(s))}</a>`), ...(p.radars || []).map(r => `<a href="#radar-${r}">radar ${esc(r)}</a>`),
+    ...(p.confs || []).map(c => `<a href="#conf-${c}">${esc(confName(c))}</a>`)];
   const checks = Object.entries(p.checks || {}).map(([s, v]) => `${esc(shortName(s))}: ${esc(v)}`);
   const links = `<div class="links"><a href="https://arxiv.org/abs/${id}" target="_blank" rel="noopener">arXiv</a><a href="https://arxiv.org/pdf/${id}" target="_blank" rel="noopener">PDF</a><a href="https://www.alphaxiv.org/abs/${id}" target="_blank" rel="noopener">alphaXiv</a></div>`;
   if (!p.found) {
@@ -734,6 +772,7 @@ function renderRail() {
   const nf = document.getElementById("n-f");
   if (V.foundations && nf) nf.textContent = (V.foundations.pillars || []).length || "";
   else if (!V.foundations) { const a = document.getElementById("nav-foundations"); if (a) a.hidden = true; }
+  document.getElementById("n-c").textContent = CONFS.length || "";
   document.getElementById("rail-foot").innerHTML = `Built ${esc(V.built || "")}${V.commit ? ` from <span class="mono">${esc(V.commit)}</span>` : ""}.<br>Source: Markdown cards in <code>exploration/cards</code>.`;
 }
 function setCurrent(nav, slug) {
@@ -1075,6 +1114,99 @@ function viewRadar(id) {
   const heads = [...doc.querySelectorAll("h1, h2")];
   buildToc(document.getElementById("toc"), heads.map(h => ({ label: h.textContent, el: h, go: () => scrollTo(h) })));
 }
+/* ---------- conferences ---------- */
+const SIG_GROUPS = [
+  ["rec", "Recognized", "awards and orals chosen by the conference", t => /^(best-paper|runner-up|test-of-time|prize|oral|spotlight|award)/.test(t)],
+  ["att", "Attention", "alphaXiv, Hugging Face, citations, stars", t => /^(alphaxiv|hf-|x-likes|citations|stars)/.test(t)],
+  ["echo", "Echo", "named by independent recaps", t => /^echo/.test(t)],
+  ["vault", "Vault", "touches one of your cards", () => false],
+];
+const sigGroup = t => (SIG_GROUPS.find(g => g[3](t)) || ["talk"])[0];
+const sigLabel = t => t.replace(/:/g, " ").replace(/-/g, " ");
+const itemGroups = it => {
+  const g = new Set((it.signals || []).map(sigGroup));
+  if ((it.cards || []).length) g.add("vault");
+  return g;
+};
+function itemScore(it) {
+  const s = it.signals || [], echo = s.map(t => /^echo:?(\d+)/.exec(t)).filter(Boolean).reduce((a, m) => Math.max(a, +m[1]), 0);
+  const rec = s.some(t => /^(best-paper|runner-up|test-of-time|prize|award)/.test(t)) ? 5 : s.includes("oral") ? 3 : s.includes("spotlight") ? 2 : 0;
+  return rec + (s.some(t => sigGroup(t) === "att") ? 2 : 0) + Math.min(echo, 3) + ((it.cards || []).length ? 1 : 0);
+}
+function itemHref(it) {
+  const url = /(https?:\/\/[^\s|)]+)/.exec(it.link || "");
+  return it.cites && it.cites[0] ? `https://arxiv.org/abs/${it.cites[0]}` : url ? url[1] : "";
+}
+function confItem(it, n) {
+  const href = itemHref(it), id = (it.cites || [])[0];
+  const title = href ? `<a href="${esc(href)}" target="_blank" rel="noopener"${id ? ` data-paper="${id}"` : ""}>${esc(it.title)}</a>` : esc(it.title);
+  const who = [it.speaker, it.authors, it.site].filter(Boolean).join(" · ");
+  const extra = /(https?:\/\/[^\s|)]+)/.exec(it.link || "");
+  const tags = [...(it.signals || []).map(t => `<span class="sig ${sigGroup(t)}">${esc(sigLabel(t))}</span>`),
+    ...(it.cards || []).map(s => `<a class="sig vault" href="#card-${esc(s)}" style="text-decoration:none">${esc(shortName(s))}</a>`),
+    ...(it.topics || []).map(t => `<span class="topic">${esc(t)}</span>`),
+    /^no/i.test(it.verified || "") ? `<span class="unver">unverified</span>` : ""].join("");
+  return `<div class="conf-item"><span class="n">${n}</span><div class="body"><div class="t">${title}</div>${who ? `<div class="a">${esc(who)}</div>` : ""}` +
+    `${it.claim ? `<p class="claim">${mdInline(it.claim)}</p>` : ""}<div class="tags">${tags}${id && extra && !href.includes(extra[1]) ? `<a class="sig talk" href="${esc(extra[1])}" target="_blank" rel="noopener" style="text-decoration:none">official page ↗</a>` : ""}</div></div></div>`;
+}
+const topicCounts = items => { const n = {}; items.forEach(it => (it.topics || []).forEach(t => { n[t] = (n[t] || 0) + 1; })); return Object.entries(n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+
+function viewConferenceList() {
+  setCurrent("conferences");
+  const topics = [...new Set(CONFS.flatMap(c => c.items.filter(i => i.group === "pick").flatMap(i => i.topics || [])))];
+  const counts = CONFS.map(c => Object.fromEntries(topicCounts(c.items.filter(i => i.group === "pick"))));
+  topics.sort((a, b) => counts.reduce((s, m) => s + (m[b] || 0), 0) - counts.reduce((s, m) => s + (m[a] || 0), 0));
+  const trend = CONFS.length ? `<section><div class="section-title"><h2>Topics across conferences</h2><span class="eyebrow">count of selected papers per topic</span></div>
+    <table class="trend-table"><thead><tr><th>Topic</th>${CONFS.map(c => `<th style="text-align:right"><a href="#conf-${esc(c.id)}">${esc(c.title)}</a></th>`).join("")}</tr></thead>
+    <tbody>${topics.map(t => `<tr><td>${esc(t)}</td>${counts.map(m => `<td class="num">${m[t] || "·"}</td>`).join("")}</tr>`).join("")}</tbody></table></section>` : "";
+  main.innerHTML = `<div class="page single"><div class="content"><section class="hero"><span class="eyebrow">Conferences</span><h1>What each conference put forward</h1>
+    <p>A filter, not a summary: at most 40 papers per conference, each tagged with the signals that selected it, plus the official talks and the reception sources.</p></section>
+    <div class="results">${CONFS.map(c => { const picks = c.items.filter(i => i.group === "pick").length, talks = c.items.length - picks;
+      return `<a class="result" href="#conf-${esc(c.id)}"><span class="where">${esc(c.dates)} · ${esc(c.sites)} · ${esc(c.status || "")}</span><b>${esc(c.title)}</b><span class="snip">${picks} papers · ${talks} talks · updated ${esc(fmtDate(c.last_updated))}</span></a>`; }).join("") || `<p class="empty-state">No conferences yet. Run <code>/conference &lt;name year&gt;</code>.</p>`}</div>
+    ${trend}${footer()}</div></div>`;
+}
+
+function viewConference(id) {
+  const c = CONFS.find(x => x.id === id); if (!c) return viewMissing();
+  setCurrent("conferences");
+  const picks = c.items.filter(i => i.group === "pick").map(it => ({ ...it, score: itemScore(it), groups: itemGroups(it) }));
+  const talks = c.items.filter(i => i.group === "talk");
+  let sig = "all", topic = null, sort = "score";
+  const nIn = g => picks.filter(p => p.groups.has(g)).length;
+  const tc = topicCounts(picks), maxT = tc.length ? tc[0][1] : 1;
+  main.innerHTML = `<div class="page"><article class="content"><nav class="crumbs"><a href="#conferences">Conferences</a> / ${esc(c.title)}</nav>
+    <section class="hero"><span class="eyebrow">Conference guide · ${esc(c.status || "draft")}</span><h1>${esc(c.title)}</h1>
+      <div class="conf-facts"><span><b>${esc(c.dates)}</b></span><span>${esc(c.sites)}</span><span>${picks.length} papers · ${talks.length} talks</span><span>updated ${esc(fmtDate(c.last_updated))}</span></div></section>
+    <section id="c-sig"><div class="section-title"><h2>Filter by signal</h2><span class="eyebrow">an item can carry several</span></div>
+      <div class="sig-legend"><button type="button" data-s="all"><span class="n">${picks.length}</span><b>All papers</b><span>ranked by number of signals</span></button>${SIG_GROUPS.map(([k, l, d]) => `<button type="button" data-s="${k}"><span class="n">${nIn(k)}</span><b><span class="sig ${k}">${l}</span></b><span>${d}</span></button>`).join("")}</div></section>
+    <section id="c-top"><div class="section-title"><h2>Topics</h2><span class="eyebrow">click to filter · counts, not a verdict</span></div>
+      <div class="topic-bars">${tc.map(([t, n]) => `<button type="button" class="topic-bar" data-t="${esc(t)}"><span>${esc(t)}</span><i><span style="width:${(100 * n / maxT).toFixed(1)}%"></span></i><span class="c">${n}</span></button>`).join("")}</div></section>
+    <section id="c-picks"><div class="section-title"><h2 id="picks-h">Papers</h2><div class="chips" role="group" aria-label="Sort"><button type="button" data-o="score">By signals</button><button type="button" data-o="title">A–Z</button></div></div><div id="plist"></div></section>
+    ${talks.length ? `<section id="c-talks"><div class="section-title"><h2>Talks</h2><span class="eyebrow">official invited talks; one line quoted from the abstract</span></div>${talks.map((t, i) => confItem(t, i + 1)).join("")}</section>` : ""}
+    <div id="csec"></div>${c.log.length ? `<section id="c-log"><div class="section-title"><h2>Log</h2></div><div class="changes">${c.log.map(l => `<div class="change"><div class="top"><span class="when">${esc(fmtDate(l.date))}</span></div><p>${mdInline(l.md)}</p></div>`).join("")}</div></section>` : ""}
+    ${footer()}</article><nav class="toc" id="toc" aria-label="On this page"></nav></div>`;
+  const holder = document.getElementById("csec");
+  const secEls = c.sections.map(s => { const sec = document.createElement("section"); sec.innerHTML = `<div class="section-title"><h2>${esc(s.heading)}</h2></div>`; sec.appendChild(prose(s.md)); holder.appendChild(sec); return [s.heading, sec]; });
+  const list = document.getElementById("plist");
+  const draw = () => {
+    main.querySelectorAll(".sig-legend button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === sig)));
+    main.querySelectorAll(".topic-bar").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === topic)));
+    main.querySelectorAll("#c-picks .chips button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.o === sort)));
+    const shown = picks.filter(p => (sig === "all" || p.groups.has(sig)) && (!topic || (p.topics || []).includes(topic)))
+      .sort((a, b) => sort === "title" ? a.title.localeCompare(b.title) : b.score - a.score || a.title.localeCompare(b.title));
+    document.getElementById("picks-h").textContent = `Papers · ${shown.length}${shown.length < picks.length ? ` of ${picks.length}` : ""}`;
+    list.innerHTML = shown.map((p, i) => confItem(p, i + 1)).join("") || `<p class="empty-state">No paper carries this combination. Clear a filter.</p>`;
+    wireTips(list);
+  };
+  main.querySelectorAll(".sig-legend button").forEach(b => b.addEventListener("click", () => { sig = b.dataset.s; draw(); }));
+  main.querySelectorAll(".topic-bar").forEach(b => b.addEventListener("click", () => { topic = topic === b.dataset.t ? null : b.dataset.t; draw(); }));
+  main.querySelectorAll("#c-picks .chips button").forEach(b => b.addEventListener("click", () => { sort = b.dataset.o; draw(); }));
+  draw();
+  wireTips(main);
+  const toc = [["Signals", "c-sig"], ["Topics", "c-top"], ["Papers", "c-picks"], ["Talks", "c-talks"]].map(([l, i]) => [l, document.getElementById(i)]).concat(secEls, [["Log", document.getElementById("c-log")]]).filter(([, el]) => el);
+  buildToc(document.getElementById("toc"), toc.map(([label, el]) => ({ label, el, go: () => scrollTo(el) })));
+}
+
 function viewMissing() { main.innerHTML = `<div class="page single"><div class="content"><p class="empty-state">That page is not in this build of the vault. <a href="#home">Back to the overview</a>.</p></div></div>`; }
 
 /* ---------- search ---------- */
@@ -1089,6 +1221,10 @@ V.cards.forEach(c => {
   (c.shelf || []).forEach(e => INDEX.push({ href: `#card-${c.slug}`, where: `${shortName(c.slug)} · ${e.kind === "superseded" ? "superseded" : "archived"}`, text: plain(e.title + " " + e.md) }));
 });
 V.radars.forEach(r => INDEX.push({ href: `#radar-${r.id}`, where: `radar ${r.id}`, text: plain(r.md) }));
+CONFS.forEach(c => {
+  c.items.forEach(it => INDEX.push({ href: `#conf-${c.id}`, where: `${c.title} · ${it.group}`, text: plain(`${it.title}. ${it.claim || ""} ${(it.topics || []).join(" ")} ${it.speaker || it.authors || ""}`) }));
+  c.sections.forEach(s => INDEX.push({ href: `#conf-${c.id}`, where: `${c.title} · ${s.heading}`, text: plain(s.md) }));
+});
 if (V.foundations) INDEX.push({ href: "#foundations", where: "foundations · big picture", text: plain(V.foundations.md) });
 Object.entries(P).forEach(([id, p]) => p.found && INDEX.push({ href: `https://arxiv.org/abs/${id}`, paper: id, where: `paper · ${p.year} · ${id}`, text: `${p.title}. ${(p.authors || []).join(", ")}` }));
 function viewSearch(q) {
@@ -1114,6 +1250,8 @@ function route() {
   else if (h === "papers") viewPapers();
   else if (h === "radar") viewRadarList();
   else if (h.startsWith("radar-")) viewRadar(h.slice(6));
+  else if (h === "conferences") viewConferenceList();
+  else if (h.startsWith("conf-")) viewConference(h.slice(5));
   else { setCurrent("home"); viewHome(); }
 }
 addEventListener("hashchange", () => { qInput.value = ""; route(); window.scrollTo(0, 0); });
