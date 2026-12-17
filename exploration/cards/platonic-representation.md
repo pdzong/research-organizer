@@ -217,6 +217,12 @@ different `π_1`, `π_2`, the Davis–Kahan theorem bounds how far their top
 eigenspaces move apart. The bound is about `‖K_1 − K_2‖` divided by the
 eigengap (Theorem 2).
 
+```diagram
+{"name": "platonic-representation-mechanism",
+ "title": "Platonic Representation Theorem: one world, two JEPAs, one rotation",
+ "caption": "Steps 1–3: shared positive pairs plus a spectral gap give one embedding up to rotation (arXiv:2610.39302). Click a box in the interactive view for the assumptions and where they fail."}
+```
+
 **Step 4: good and bad views.** Add nuisance `ν` (lighting, wording) to the
 rendering: `x = g(z, ν)`.
 
@@ -322,3 +328,6 @@ Planned outline (fill on `/deepen`):
   read in selected sections. Metadata for 14 sources checked with Semantic
   Scholar (Asta) and alphaXiv. No `(unverified)` items carried over; new
   card.
+- 2026-12-17: added the L2 mechanism diagram
+  (`diagrams/platonic-representation-mechanism`), restating Steps 1–3 and
+  the critiques already in the card; screenshot checked.
