@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Platonic Representation Theorem: one world, two JEPAs, one rotation",
+    "output": "diagrams/platonic-representation-mechanism.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "external": {
+          "label": "World state"
+        },
+        "cloud": {
+          "label": "Observations (renderings)"
+        },
+        "security": {
+          "label": "Pairing: positives, fitted map"
+        },
+        "backend": {
+          "label": "Encoders, trained separately"
+        },
+        "database": {
+          "label": "Learned embedding"
+        }
+      }
+    },
+    "animation": "none"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "world",
+      "type": "external",
+      "label": "World states z",
+      "sublabel": "finite, probabilities p(z)",
+      "explanation": "The model's world: finitely many states z with probabilities p(z). Every modality observes the same world (arXiv:2610.39302, Section 2.1)."
+    },
+    {
+      "id": "pairs",
+      "type": "security",
+      "label": "Positive pairs π(z, z′)",
+      "sublabel": "shared by both modalities",
+      "explanation": "Which world states count as views of each other. Good views: two observations of one scene, with independent nuisance. Theorem 1 needs both modalities to use the same π."
+    },
+    {
+      "id": "img-obs",
+      "type": "cloud",
+      "label": "Images x = g_img(z)",
+      "sublabel": "assumed injective",
+      "explanation": "The theorem assumes each observation pins down its state (injective rendering). Then training on observations is the same problem as training on world states (Lemma 1)."
+    },
+    {
+      "id": "txt-obs",
+      "type": "cloud",
+      "label": "Texts x = g_txt(z)",
+      "sublabel": "assumed injective",
+      "explanation": "Same assumption for text. Real captions are lossy: one caption fits many scenes, so this premise fails in the experiments, as the paper states."
+    },
+    {
+      "id": "img-jepa",
+      "type": "backend",
+      "label": "Image JEPA",
+      "sublabel": "pull pairs + anti-collapse",
+      "explanation": "Trained only on images. With a squared loss and whitening, its optimum is the top-k non-constant eigenvectors of the pair kernel K_π (Proposition 1)."
+    },
+    {
+      "id": "txt-jepa",
+      "type": "backend",
+      "label": "Text JEPA",
+      "sublabel": "pull pairs + anti-collapse",
+      "explanation": "Trained only on texts, never sees an image. Same objective written in different coordinates, so the same optimum."
+    },
+    {
+      "id": "embedding",
+      "type": "database",
+      "label": "Spectral embedding h*",
+      "sublabel": "top-k eigenvectors of K_π",
+      "tag": "unique up to Q if μ_k > μ_(k+1)",
+      "explanation": "Laplacian eigenmaps on the graph that positive pairs draw. Unique up to a rotation only when the spectrum has a gap. If both views render the same state, K_π = I, there is no gap, and any whitened function is optimal (Li, arXiv:2611.16182)."
+    },
+    {
+      "id": "rotation",
+      "type": "security",
+      "label": "One rotation",
+      "sublabel": "orthogonal map fitted on pairs",
+      "explanation": "Each encoder learns Q_m h*, so the two differ by one rotation. In practice it is fitted on paired examples (30k Flickr pairs for the captioner)."
+    }
+  ],
+  "connections": [
+    {
+      "id": "render-img",
+      "from": "world",
+      "to": "img-obs",
+      "label": "render"
+    },
+    {
+      "id": "render-txt",
+      "from": "world",
+      "to": "txt-obs",
+      "label": "render"
+    },
+    {
+      "id": "obs-img",
+      "from": "img-obs",
+      "to": "img-jepa",
+      "label": "train on"
+    },
+    {
+      "id": "obs-txt",
+      "from": "txt-obs",
+      "to": "txt-jepa",
+      "label": "train on"
+    },
+    {
+      "id": "pairs-img",
+      "from": "pairs",
+      "to": "img-jepa",
+      "label": "same positives",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pairs-txt",
+      "from": "pairs",
+      "to": "txt-jepa",
+      "label": "same positives",
+      "variant": "emphasis"
+    },
+    {
+      "id": "img-emb",
+      "from": "img-jepa",
+      "to": "embedding",
+      "label": "learns Q_img h*"
+    },
+    {
+      "id": "txt-emb",
+      "from": "txt-jepa",
+      "to": "embedding",
+      "label": "learns Q_txt h*"
+    },
+    {
+      "id": "emb-rot",
+      "from": "embedding",
+      "to": "rotation",
+      "label": "differ by one rotation",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Holds if (Thm 1, Prop. 1)",
+      "items": [
+        "Injective renderings, population optima",
+        "Both modalities share the positive pairs π",
+        "Spectral gap: μ_k > μ_(k+1)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Where it breaks",
+      "items": [
+        "Same-state pairs: K_π = I, no gap (arXiv:2611.16182)",
+        "SIGReg can keep nuisance even with good views (arXiv:2611.12137)",
+        "Captions are lossy, not injective"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Bad views (Thm 3, Prop. 4)",
+      "items": [
+        "Crops, masked spans, next-token prefix and continuation",
+        "Nuisance survives in both halves of the pair",
+        "Dimensions spent on nuisance cannot be rotated away"
+      ]
+    }
+  ]
+}

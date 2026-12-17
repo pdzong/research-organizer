@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Looped transformer: prelude, recurrent block, coda",
+    "output": "diagrams/looped-transformers-mechanism.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "external": {
+          "label": "Tokens"
+        },
+        "backend": {
+          "label": "Ordinary layers (own weights)"
+        },
+        "cloud": {
+          "label": "Shared layers, looped"
+        },
+        "database": {
+          "label": "Carried latent state"
+        },
+        "security": {
+          "label": "Depth control"
+        }
+      }
+    },
+    "animation": "none"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "input",
+      "type": "external",
+      "label": "Input tokens",
+      "sublabel": "the question"
+    },
+    {
+      "id": "prelude",
+      "type": "backend",
+      "label": "Prelude",
+      "sublabel": "a few layers → e",
+      "explanation": "A few ordinary layers embed the input into a latent state e. Design used by Huginn and Ouro."
+    },
+    {
+      "id": "block",
+      "type": "cloud",
+      "label": "Recurrent block B",
+      "sublabel": "same weights, run R times",
+      "tag": "s(r+1) = B(s(r), e)",
+      "explanation": "The same k layers run R times. Parameters are those of k layers; FLOPs are those of k×R layers (Saunshi et al. notation k ⊗ L). The input e is re-injected at every loop, so the state cannot drift away from the question."
+    },
+    {
+      "id": "state",
+      "type": "database",
+      "label": "Latent state s(r)",
+      "sublabel": "carried between loops",
+      "explanation": "The hidden state passed from one loop to the next. Training usually backpropagates through only the last few loops (truncated backpropagation), which keeps training memory flat."
+    },
+    {
+      "id": "control",
+      "type": "security",
+      "label": "Depth control",
+      "sublabel": "how many loops, how big a step",
+      "explanation": "Fixed R (simple, wasteful on easy tokens); learned halting (ACT, Ouro's two-stage exit gate, TRM's binary halting loss); per-token routing (Mixture-of-Recursions, which leaves KV-cache gaps); late entry (new tokens join the last K loops); depth-aware step control (RLD, arXiv:2611.37814), which scales and clips each loop's update and keeps Ouro stable past its trained depth."
+    },
+    {
+      "id": "coda",
+      "type": "backend",
+      "label": "Coda",
+      "sublabel": "final state → logits",
+      "explanation": "A few ordinary layers map the final latent state to output tokens."
+    },
+    {
+      "id": "output",
+      "type": "external",
+      "label": "Output token",
+      "sublabel": "the answer"
+    }
+  ],
+  "connections": [
+    {
+      "id": "embed",
+      "from": "input",
+      "to": "prelude",
+      "label": "embed"
+    },
+    {
+      "id": "inject",
+      "from": "prelude",
+      "to": "block",
+      "label": "e, every loop",
+      "variant": "emphasis"
+    },
+    {
+      "id": "update",
+      "from": "block",
+      "to": "state",
+      "label": "write s(r+1)"
+    },
+    {
+      "id": "next-loop",
+      "from": "state",
+      "to": "block",
+      "label": "next loop",
+      "variant": "dashed"
+    },
+    {
+      "id": "gate",
+      "from": "control",
+      "to": "block",
+      "label": "stop or scale step"
+    },
+    {
+      "id": "final",
+      "from": "block",
+      "to": "coda",
+      "label": "s(R)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "decode",
+      "from": "coda",
+      "to": "output",
+      "label": "decode"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What it costs",
+      "items": [
+        "Parameters of k layers, compute of k×R layers",
+        "Depth without parameters, not without compute",
+        "At matched FLOPs, plain loops trade memorization for reasoning (Saunshi et al.)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "How it is trained",
+      "items": [
+        "Random R per step, so it runs at many depths (Huginn)",
+        "Gradients through the last few loops only",
+        "Deep supervision: repeated, supervised runs from the previous answer (TRM, HRM)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Depth-control options",
+      "items": [
+        "Fixed R, learned halting (ACT, Ouro, TRM)",
+        "Per-token routing (Mixture-of-Recursions)",
+        "Late entry; step-size control (RLD, arXiv:2611.37814)"
+      ]
+    }
+  ]
+}

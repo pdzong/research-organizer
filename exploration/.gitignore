@@ -1,0 +1,8 @@
+# Third-party skill, installed from the pinned release (see diagrams/README.md)
+.claude/skills/archify/
+# Archify receipts (regenerated on every finalize)
+diagrams/.receipts/
+diagrams/*.browser-check.json
+diagrams/*.delivery.json
+diagrams/*.finalize.json
+diagrams/*.finalize-summary.json
