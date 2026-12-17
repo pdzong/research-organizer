@@ -30,7 +30,7 @@
       "sublabel": "draft",
       "explanation": "How far can attention be cut without losing quality? Cheap layers trade exact recall for cost; hybrids keep a few exact-access layers.",
       "pos": [
-        440,
+        760,
         220
       ]
     },
@@ -41,7 +41,7 @@
       "sublabel": "draft",
       "explanation": "What limits associative memory capacity? One fixed matrix holds about as many clean associations as its dimension; exact recall needs memory that grows with what is stored.",
       "pos": [
-        440,
+        760,
         380
       ]
     },
@@ -52,7 +52,7 @@
       "sublabel": "stub",
       "explanation": "Fixed-state sequence models inherited from linear systems; diagonal ones track only commutative structure.",
       "pos": [
-        440,
+        760,
         60
       ]
     },
@@ -63,7 +63,7 @@
       "sublabel": "stub",
       "explanation": "Recurrent state as a small model trained online.",
       "pos": [
-        840,
+        1120,
         220
       ]
     },
@@ -74,7 +74,7 @@
       "sublabel": "draft",
       "explanation": "Can a model reason in continuous vectors instead of words? In theory yes, in parallel; pretrained models collapse their thoughts to one path. Models built for it from scratch (BDH-CQ) do use their latent steps.",
       "pos": [
-        440,
+        760,
         560
       ]
     },
@@ -85,7 +85,7 @@
       "sublabel": "draft",
       "explanation": "Can in-context latent reasoners like BDH-CQ scale to frontier models? Not shown: the 1B–600B claim has no data. Looping adds reasoning per parameter but no knowledge.",
       "pos": [
-        440,
+        760,
         720
       ]
     },
@@ -96,7 +96,7 @@
       "sublabel": "draft",
       "explanation": "What do looped (recurrent-depth) transformers buy? Depth without parameters, not without compute. Looped MoE wins at matched budgets, but the best-controlled study traces the gain to design, not weight reuse.",
       "pos": [
-        40,
+        400,
         560
       ]
     },
@@ -107,7 +107,7 @@
       "sublabel": "draft",
       "explanation": "Do LLM agents reason better together, and does latent talk help? Voting explains most debate gains; latent beliefs cut tokens but do not yet beat text debate.",
       "pos": [
-        840,
+        1120,
         560
       ]
     },
@@ -118,7 +118,7 @@
       "sublabel": "draft",
       "explanation": "Does a multimodal model need a separate, pretrained vision encoder? Pretrained prior optional, dedicated vision parameters essential, and they can sit in the first backbone layers.",
       "pos": [
-        40,
+        400,
         220
       ]
     },
@@ -129,7 +129,7 @@
       "sublabel": "stub",
       "explanation": "When should parameters be reserved for some tokens? Mixture of experts and modality-specific parameters.",
       "pos": [
-        40,
+        400,
         380
       ]
     },
@@ -140,7 +140,7 @@
       "sublabel": "draft",
       "explanation": "Can SAT be solved in subexponential time? Two unrefereed AI-written preprints claim #k-SAT in 2^{o(n)}, refuting ETH and SETH; purely asymptotic.",
       "pos": [
-        1240,
+        1480,
         60
       ]
     },
@@ -151,8 +151,30 @@
       "sublabel": "draft",
       "explanation": "What do promptable segmentation models like SAM 3 buy? Concept prompts plus a data engine; limits are out-of-domain concepts, long queries, and video cost per tracked object.",
       "pos": [
+        400,
+        60
+      ]
+    },
+    {
+      "id": "jepa",
+      "type": "external",
+      "label": "JEPAs",
+      "sublabel": "stub",
+      "explanation": "What do joint-embedding predictive architectures learn? The spectral embedding of the graph their positive pairs draw; view design decides what is kept.",
+      "pos": [
         40,
         60
+      ]
+    },
+    {
+      "id": "platonic-representation",
+      "type": "backend",
+      "label": "Platonic representations",
+      "sublabel": "draft",
+      "explanation": "Do separately trained models converge on the same representation? Only coarsely. A JEPA proof gives one-rotation agreement under shared positives and a spectral gap, but its same-state limit is vacuous; good views still align text with vision 42x more sample-efficiently.",
+      "pos": [
+        40,
+        220
       ]
     }
   ],
@@ -183,7 +205,9 @@
       "wraps": [
         "segment-anything",
         "vision-encoder",
-        "mixture-of-experts"
+        "mixture-of-experts",
+        "jepa",
+        "platonic-representation"
       ]
     },
     {
@@ -304,6 +328,18 @@
       "from": "vision-encoder",
       "to": "segment-anything",
       "label": "dedicated encoder: 450M of 850M"
+    },
+    {
+      "id": "jepa-prh",
+      "from": "jepa",
+      "to": "platonic-representation",
+      "label": "views set the embedding"
+    },
+    {
+      "id": "prh-ve",
+      "from": "platonic-representation",
+      "to": "vision-encoder",
+      "label": "frozen encoders + one rotation"
     }
   ],
   "cards": [

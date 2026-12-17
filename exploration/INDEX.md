@@ -16,6 +16,8 @@
 | [Can in-context latent reasoners like BDH-CQ scale to frontier models?](cards/latent-reasoning-scaling.md) | draft | Not shown: the 1B–600B claim has no data. Looping adds reasoning per parameter but no knowledge, and grafted latent chains trail written ones above 1B. |
 | [What do looped (recurrent-depth) transformers buy?](cards/looped-transformers.md) | draft | Depth without parameters, not without compute: at matched FLOPs plain loops trade memorization for reasoning. Looped MoE now wins at matched budgets, but the best-controlled study traces the gain to shape, residual scale and optimizer, not weight reuse. Running past trained depth collapses knowledge. |
 | [Can SAT be solved in subexponential time, and what breaks if it can?](cards/exponential-time-hypothesis.md) | draft | Two unrefereed AI-written preprints (OpenAI, Anthropic) claim #k-SAT in `2^{O(n log log n/√log n)}`, refuting ETH and SETH. Purely asymptotic: no gain below astronomically large `n`. OV-based lower bounds, including attention's, are untouched. |
+| [Do separately trained models converge on the same representation of the world?](cards/platonic-representation.md) | draft | Only coarsely: calibrated and dense-gallery tests find shared categories, not fine structure. A JEPA proof gives one-rotation agreement under shared positives and a spectral gap, but its same-state limit is vacuous; the good-view recipe still aligns text with vision 42x more sample-efficiently than next-token prediction (one group). |
+| [What do joint-embedding predictive architectures (JEPAs) learn?](cards/jepa.md) | stub | The spectral embedding of the graph their positive pairs draw; view design decides what is kept. |
 
 ## Open questions (collected from cards)
 
@@ -167,6 +169,25 @@ The `/radar` skill checks new papers against this list.
 - [segment-anything] Can video segmentation stay sublinear in per-object cost
   with objects appearing mid-video?
 - [segment-anything] Do long-video rankings change under volumetric J&F?
+- [platonic-representation] Does the good-view advantage survive
+  fine-grained and calibrated metrics (1M gallery at k=1–10, within-class
+  RSA, null calibration)?
+- [platonic-representation] A non-vacuous identifiability theorem for lossy
+  (non-injective) renderings, where good views link different states?
+- [platonic-representation] How much nuisance do real SIGReg-trained
+  good-view encoders keep, and does it match Xu's mechanism?
+- [platonic-representation] At scale, does good-view training cost
+  language-modelling or reasoning quality?
+- [platonic-representation] Do imagined views work when no model in the
+  pipeline was trained on image–text data?
+- [platonic-representation] Independent replication of the 42x
+  sample-efficiency gap with deduplicated data and several checkpoints.
+- [platonic-representation] Does good-view alignment keep rising with
+  text-encoder size beyond 335M, or saturate as LLM alignment does?
+- [platonic-representation] Can a good-view term be added to next-token
+  pretraining to get both alignment and generation?
+- [jepa] Which view families (crops, masks, other observations, generated
+  rewrites) give the best features for which downstream tasks?
 
 ## Radar reports
 

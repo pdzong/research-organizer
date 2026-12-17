@@ -1,10 +1,11 @@
 # Does a multimodal model need a separate, pretrained vision encoder?
 
 Status: draft
-Last updated: 2026-12-07
+Last updated: 2026-12-17
 Related: [mixture of experts](mixture-of-experts.md) ·
 [attention efficiency](attention-efficiency.md) ·
-[segment anything](segment-anything.md)
+[segment anything](segment-anything.md) ·
+[platonic representations](platonic-representation.md)
 
 ## L0 Headline
 
@@ -335,3 +336,7 @@ To fill on request (`/deepen vision-encoder L3`). Planned content:
 - 2026-12-07: linked the new [segment anything](segment-anything.md) card
   (SAM 3 spends about 450M of 850M parameters on a dedicated Perception
   Encoder).
+- 2026-12-17: linked the new
+  [platonic representations](platonic-representation.md) card (frozen
+  unimodal encoders joined by one fitted rotation, an alternative to joint
+  training).
